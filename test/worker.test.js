@@ -132,10 +132,18 @@ test("folders get their index.html; previews come from GitHub; the rest is the 4
   });
 });
 
-test("a credit-tag click lands on the services page", async () => {
+test("a credit-tag click lands on the business site, ref and all", async () => {
   const r = await worker.fetch(new Request("https://ryanyarali.com/?ref=nooklook"), fakeEnv({ "/index.html": "home" }), {});
   assert.equal(r.status, 302);
-  assert.equal(r.headers.get("Location"), "https://ryanyarali.com/services.html?ref=nooklook");
+  assert.equal(r.headers.get("Location"), "https://studio.ryanyarali.com/?ref=nooklook");
+});
+
+test("the old services and checker addresses move to the business site", async () => {
+  for (const path of ["/services", "/services/", "/services.html", "/check", "/check.html"]) {
+    const r = await worker.fetch(new Request("https://ryanyarali.com" + path), fakeEnv({}), {});
+    assert.equal(r.status, 301, path);
+    assert.equal(r.headers.get("Location"), "https://studio.ryanyarali.com/", path);
+  }
 });
 
 test("trace sends back only this request's own details", async () => {

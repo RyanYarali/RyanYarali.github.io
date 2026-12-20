@@ -11,6 +11,17 @@
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* Ping's dialog header only. */
   --font-pixel: "Silkscreen", "IBM Plex Mono", ui-monospace, monospace;
+  /* A guest style: the business site's own look (studio.ryanyarali.com),
+     used only by the way there (.nav-studio, .studio-card). Same in light
+     and dark, because it is that site's night. */
+  --font-studio: "Bricolage Grotesque", "Familjen Grotesk", -apple-system, sans-serif;
+  --studio-ink: #12141c;
+  --studio-ink-2: #1a1d28;
+  --studio-cream: #f3ebdd;
+  --studio-dim: #b9bdcb;
+  --studio-amber: #ffb43a;
+  --studio-amber-glow: rgba(255, 180, 58, 0.75);
+  --studio-rule: rgba(243, 235, 221, 0.14);
 
   --line-height-tight: 1.06;
   --line-height-snug: 1.35;

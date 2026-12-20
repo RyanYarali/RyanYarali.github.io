@@ -4,8 +4,6 @@
 //                       Telegram (email if that fails), thank the sender
 //   POST /api/hit       page-view and event beacons from assets/js/hit.js
 //   POST /api/ping      a visitor's question for Ping (worker/ping.js)
-//   POST /api/check     the website checker (worker/check.js), and
-//   POST /api/check/lab Google's phone test for the same site
 //   GET  /api/trace     the joke link for friends (worker/trace.js): the
 //                       visitor's own address details, sent back to them
 //   POST /api/trace/done  and one bot message to Ryan when it has run
@@ -13,6 +11,8 @@
 //   GET  /api/telegram/setup?key=...   connects the bot, once
 //   the 9:00 cron       the bot's morning summary (and Monday's week)
 //   the 5-minute cron   checks that the clients' sites are up
+//   /services, /check and /?ref=<client>: websites for businesses moved to
+//                       studio.ryanyarali.com, so these old addresses go there
 //   "/" and other folders, which get their index.html
 //   any other path that isn't a file here, which is passed to GitHub Pages,
 //   where the client previews live (ryanyarali.com/taha-portfolio and the
@@ -21,13 +21,13 @@
 
 import { TOPICS, ADDONS, isPackage, estimate } from "./catalog.js";
 import { ownerMail, senderMail, send } from "./mail.js";
-import { check as siteCheck, lab as siteLab } from "./check.js";
 import { chat } from "./ping.js";
 import { trace, done as traceDone } from "./trace.js";
 import { alertHit, alertLead, morning, setup, watch, webhook } from "./telegram.js";
-import { CLIENT_SITES, bcDay, recordHit, visitorId } from "./visits.js";
+import { bcDay, recordHit, visitorId } from "./visits.js";
 
 const GITHUB = "https://ryanyarali.github.io";
+const STUDIO = "https://studio.ryanyarali.com";
 const MORNING = "0 16 * * *";
 const PER_HOUR = 5; // messages from one visitor
 const MAX_BODY = 20000; // bytes
@@ -44,22 +44,16 @@ export default {
     if (url.pathname === "/api/contact") return contact(request, env, ctx, url);
     if (url.pathname === "/api/hit") return hit(request, env, ctx, url);
     if (url.pathname === "/api/ping") return chat(request, env, ctx, url);
-    if (url.pathname === "/api/check") return siteCheck(request, env, ctx, url);
-    if (url.pathname === "/api/check/lab") return siteLab(request, env, ctx, url);
     if (url.pathname === "/api/trace") return trace(request);
     if (url.pathname === "/api/trace/done") return traceDone(request, env, ctx, url);
     if (url.pathname === "/api/telegram" && request.method === "POST") return webhook(env, request, url);
     if (url.pathname === "/api/telegram/setup") return setup(env, url);
     if (url.pathname.startsWith("/api/")) return json({ ok: false, error: "Not found" }, 404);
-    // The "Site by Ryan Yarali" credit on client sites links to /?ref=<client>:
-    // whoever clicks it is shopping for a website, so they start on Services.
-    if (url.pathname === "/" && url.searchParams.has("ref"))
-      return Response.redirect(`${url.origin}/services.html${url.search}`, 302);
-    // The short address printed on the share card.
-    if (url.pathname === "/check" || url.pathname === "/check/") return Response.redirect(`${url.origin}/check.html${url.search}`, 301);
-    if (url.pathname === "/services" || url.pathname === "/services/")
-      return Response.redirect(`${url.origin}/services.html${url.search}`, 301);
-    if (url.pathname === "/services.html") return services(request, env, url);
+    // Websites for businesses live on their own site now. The "Site by Ryan
+    // Yarali" credit on client sites links to /?ref=<client>: whoever clicks it
+    // is shopping for a website, so they go there too (the ref comes along).
+    if (url.pathname === "/" && url.searchParams.has("ref")) return Response.redirect(`${STUDIO}/${url.search}`, 302);
+    if (/^\/(services|check)(\.html|\/)?$/.test(url.pathname)) return Response.redirect(`${STUDIO}/${url.search}`, 301);
     if (url.pathname.endsWith("/")) {
       const index = await env.ASSETS.fetch(new URL(url.pathname + "index.html", url.origin), request);
       if (index.status !== 404) return index;
@@ -74,24 +68,6 @@ export default {
     else ctx.waitUntil(morning(env));
   },
 };
-
-// ==================== Services page ====================
-
-// A visitor from a client's credit tag gets a hello naming that site,
-// written into the page here so nothing moves once it has loaded.
-async function services(request, env, url) {
-  const res = await env.ASSETS.fetch(request);
-  const site = CLIENT_SITES[url.searchParams.get("ref")];
-  if (!site || site === CLIENT_SITES.preview || !res.ok) return res;
-  return new HTMLRewriter()
-    .on("#came-from", {
-      element(el) {
-        el.removeAttribute("hidden");
-        el.setInnerContent(`👋 You came from ${site}. I built that site, and I'd love to build yours.`);
-      },
-    })
-    .transform(res);
-}
 
 // ==================== Page views ====================
 

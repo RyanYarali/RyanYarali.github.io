@@ -59,21 +59,21 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&family=Silkscreen&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&family=Silkscreen&display=swap"
       rel="stylesheet"
     />
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="assets/css/tokens.css?v=20261068" />
-    <link rel="stylesheet" href="assets/css/reset.css?v=20261068" />
-    <link rel="stylesheet" href="assets/css/typography.css?v=20261068" />
-    <link rel="stylesheet" href="assets/css/layout.css?v=20261068" />
-    <link rel="stylesheet" href="assets/css/components.css?v=20261068" />
-    <link rel="stylesheet" href="assets/css/pages.css?v=20261068" />
-    <link rel="stylesheet" href="assets/css/interactive.css?v=20261068" />
-    <link rel="stylesheet" href="assets/css/motion.css?v=20261068" />
-    <link rel="stylesheet" href="assets/css/bold.css?v=20261068" />
-    <link rel="stylesheet" href="assets/css/style.css?v=20261068" />
+    <link rel="stylesheet" href="assets/css/tokens.css?v=20261220" />
+    <link rel="stylesheet" href="assets/css/reset.css?v=20261220" />
+    <link rel="stylesheet" href="assets/css/typography.css?v=20261220" />
+    <link rel="stylesheet" href="assets/css/layout.css?v=20261220" />
+    <link rel="stylesheet" href="assets/css/components.css?v=20261220" />
+    <link rel="stylesheet" href="assets/css/pages.css?v=20261220" />
+    <link rel="stylesheet" href="assets/css/interactive.css?v=20261220" />
+    <link rel="stylesheet" href="assets/css/motion.css?v=20261220" />
+    <link rel="stylesheet" href="assets/css/bold.css?v=20261220" />
+    <link rel="stylesheet" href="assets/css/style.css?v=20261220" />
 
 
     <!-- Favicon -->
@@ -397,9 +397,8 @@
           <li class="nav-home-item"><a href="index.html" class="nav-link" aria-current="page">Home</a></li>
           <li><a href="projects.html" class="nav-link">Projects</a></li>
           <li><a href="about.html" class="nav-link">About</a></li>
-          <li><a href="services.html" class="nav-link">Services</a></li>
           <li><a href="#contact" class="nav-link">Contact</a></li>
-          <li class="nav-cta-item"><a href="services.html" class="nav-link nav-cta">Get a website</a></li>
+          <li class="nav-studio-item"><a href="https://studio.ryanyarali.com" class="nav-link nav-studio">For businesses</a></li>
         </ul>
 
         <div class="nav-actions">
@@ -444,8 +443,8 @@
             </div>
             <div class="hero-foot hero-reveal">
               <p class="hero-tagline">
-                Websites for local businesses, from $350. BCIT Data
-                Communications &amp; Cyber Security student.
+                Full-stack developer. BCIT Data Communications &amp;
+                Cyber Security student, open to co-op.
               </p>
               <p class="hero-stat">
                 <span class="stat-value" data-count="15" data-suffix="+">15+</span>
@@ -453,65 +452,30 @@
               </p>
               <div class="hero-cta">
                 <a href="#projects" class="btn btn-primary" data-magnetic>See my work</a>
-                <a href="services.html" class="btn btn-secondary" data-magnetic>Get a website</a>
+                <a href="about.html" class="btn btn-secondary" data-magnetic>About me</a>
               </div>
             </div>
           </div>
         </div>
       </header>
 
-      <!-- Two doors: the two reasons people land here. -->
-      <section class="section doors" id="doors">
+      <!-- Websites for businesses moved to their own site. One card, in that
+           site's own look (night ink, cream type, one amber light), so it
+           reads as a door to somewhere else rather than part of the portfolio. -->
+      <section class="section studio-band" id="studio" aria-label="Websites for small businesses">
         <div class="container">
-          <div class="section-heading reveal">
-            <p class="eyebrow">Start here</p>
-            <h2 data-rise>What brings you <span class="highlight">here?</span></h2>
-          </div>
-          <div class="door-grid reveal-group">
-            <a class="door" href="about.html">
-              <span class="plan-code">01 · Hiring</span>
-              <span class="door-title">Hire me</span>
-              <span class="door-text">Co-op, internship or a junior developer role. My background, skills and one-page résumé.</span>
-              <span class="door-go">About me <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span>
-            </a>
-            <a class="door is-client" href="services.html">
-              <span class="plan-code">02 · Clients</span>
-              <span class="door-title">Get a website</span>
-              <span class="door-text">Websites for small businesses in Greater Vancouver, priced up front. From $350, with a free quote.</span>
-              <span class="door-go">Packages and prices <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span>
-            </a>
-          </div>
-          <!-- The free checker, started from here: the address goes to
-               check.html, which runs it straight away (check.js). -->
-          <form class="check-band check-quick reveal" action="check.html" method="get">
-            <div>
-              <h3 class="care-name">Already have a website?</h3>
-              <p class="care-text">
-                Check it for free. See how it does for speed, on Google and
-                on phones, in plain words.
-              </p>
-            </div>
-            <div class="check-quick-field">
-              <label class="check-label" for="quick-url">Your website address</label>
-              <div class="check-field">
-                <input
-                  type="text"
-                  id="quick-url"
-                  name="url"
-                  inputmode="url"
-                  autocomplete="url"
-                  autocapitalize="off"
-                  autocorrect="off"
-                  spellcheck="false"
-                  enterkeyhint="go"
-                  maxlength="300"
-                  placeholder="yourbusiness.ca"
-                  required
-                />
-                <button type="submit" class="btn btn-primary">Check it</button>
-              </div>
-            </div>
-          </form>
+          <a class="studio-card reveal" href="https://studio.ryanyarali.com">
+            <span class="studio-copy">
+              <span class="studio-mark"><i aria-hidden="true"></i>Need a website for your business?</span>
+              <span class="studio-title">Hands full? Your business still picks&nbsp;up.</span>
+              <span class="studio-text">Websites, bookings, text messages and phone menus for small businesses in Metro Vancouver, with prices up front. It has its own site now.</span>
+              <span class="studio-go">Visit studio.ryanyarali.com</span>
+            </span>
+            <picture class="studio-scene">
+              <source srcset="assets/studio-scene.webp" type="image/webp" />
+              <img src="assets/studio-scene.jpg" alt="A small shop at night, its Open sign lit" width="900" height="1045" loading="lazy" decoding="async" />
+            </picture>
+          </a>
         </div>
       </section>
 
@@ -658,10 +622,6 @@
                   All seven projects
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                 </a>
-                <a class="work-all" href="services.html">
-                  Get yours
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                </a>
               </div>
             </div>
           </div>
@@ -694,8 +654,8 @@
               <!-- The direct line: the address, and a button that copies it
                    (flair.js; it says "Copied" for a moment). -->
               <p class="contact-hire">
-                Need a website? Pick a package and get a live estimate on
-                <a href="services.html#contact">the Services page</a>.
+                A website for your business? That's on
+                <a href="https://studio.ryanyarali.com">studio.ryanyarali.com</a>.
               </p>
               <p class="contact-email">
                 <a href="mailto:ryan@ryanyarali.com">ryan@ryanyarali.com</a>
@@ -713,8 +673,7 @@
 
             <!-- Posts to the site's own Worker (worker/index.js), which checks
                  Turnstile, saves the message to D1 and emails it to Ryan, with
-                 a thank-you to the sender. Prices on the add-ons are the ones
-                 in the pricing section. -->
+                 a thank-you to the sender. -->
             <form
               class="contact-form"
               id="contact-form"
@@ -726,7 +685,7 @@
                 <legend>What's this about? *</legend>
                 <div class="chips">
                   <label class="chip"><input type="radio" name="topic" value="hiring" required /><span>Hiring / co-op</span></label>
-                  <label class="chip"><input type="radio" name="topic" value="other" /><span>A website or something else</span></label>
+                  <label class="chip"><input type="radio" name="topic" value="other" /><span>Something else</span></label>
                 </div>
                 <span class="error-message" id="topic-error"></span>
               </fieldset>
@@ -858,20 +817,20 @@
     </footer>
 
     <!-- Scripts -->
-    <script src="assets/js/theme.js?v=20261068"></script>
-    <script src="assets/js/hit.js?v=20261068" defer></script>
-    <script src="assets/js/form.js?v=20261068"></script>
-    <script src="assets/js/main.js?v=20261068"></script>
-    <script src="assets/js/flair.js?v=20261068"></script>
+    <script src="assets/js/theme.js?v=20261220"></script>
+    <script src="assets/js/hit.js?v=20261220" defer></script>
+    <script src="assets/js/form.js?v=20261220"></script>
+    <script src="assets/js/main.js?v=20261220"></script>
+    <script src="assets/js/flair.js?v=20261220"></script>
     <!-- Straight after flair.js (its one dependency), so the name appears
          without waiting for the scroll choreography to load. -->
-    <script src="assets/js/hero.js?v=20261068"></script>
-    <script src="assets/js/interactive.js?v=20261068"></script>
-    <script src="assets/js/cursor.js?v=20261068"></script>
-    <script src="assets/js/story.js?v=20261068"></script>
-    <script src="assets/js/route.js?v=20261068"></script>
-    <script src="assets/js/ping-sprite.js?v=20261068"></script>
-    <script src="assets/js/ping.js?v=20261068"></script>
+    <script src="assets/js/hero.js?v=20261220"></script>
+    <script src="assets/js/interactive.js?v=20261220"></script>
+    <script src="assets/js/cursor.js?v=20261220"></script>
+    <script src="assets/js/story.js?v=20261220"></script>
+    <script src="assets/js/route.js?v=20261220"></script>
+    <script src="assets/js/ping-sprite.js?v=20261220"></script>
+    <script src="assets/js/ping.js?v=20261220"></script>
     <!-- A joke for friends: only a link carrying ?s= or ?n=<name> loads this
          (assets/js/trace.js). Every other visit never downloads it. -->
     <script>

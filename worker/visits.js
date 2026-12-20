@@ -205,8 +205,6 @@ const PAGE_NAMES = {
   "/index.html": "Home",
   "/projects.html": "Projects",
   "/about.html": "About",
-  "/services.html": "Services",
-  "/check.html": "Website check",
   "/privacy.html": "Privacy",
   "/resume.html": "Résumé",
   "/projects/termeh.html": "Termeh",
