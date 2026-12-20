@@ -255,3 +255,4 @@ async function notify(env, m, id) {
     console.error("[db] update failed", e);
   }
 }
+

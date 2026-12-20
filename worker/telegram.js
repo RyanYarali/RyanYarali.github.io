@@ -662,3 +662,15 @@ export async function tidy(env) {
   await run("DELETE FROM messages WHERE status != 'won' AND created_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-2 years')");
   await run("DELETE FROM tg_links WHERE message_id NOT IN (SELECT id FROM messages)");
 }
+
+// ==================== Leads from the business site ====================
+// studio.ryanyarali.com's quote form (repo studio-site) calls this through a
+// service binding (the Leads entrypoint in worker/index.js), so its requests
+// reach Ryan's Telegram without that site holding the bot token.
+export async function alertStudioLead(env, q) {
+  if (!ready(env)) return false;
+  const rows = [["Name", q.name], ["Reply to", q.reach], ["Business", q.biz], ["Needs", q.need]].filter(([, v]) => v);
+  const text = `🏪 <b>New quote request (studio site)</b>\n${rows.map(([k, v]) => `${k}: <b>${esc(String(v).slice(0, 300))}</b>`).join("\n")}${q.msg ? `\n\n“${esc(String(q.msg).slice(0, 1500))}”` : ""}`;
+  const r = await say(env, text);
+  return Boolean(r && (r.ok === undefined ? true : r.ok));
+}
