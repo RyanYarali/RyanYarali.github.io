@@ -63,7 +63,7 @@ robots.txt, sitemap.xml, llms.txt, favicon.svg
 _headers            Response headers and cache rules on Cloudflare
 wrangler.jsonc      Cloudflare config; .assetsignore keeps repo files off the site
 worker/             The Worker: contact form, client previews, D1 migrations
-test/               node --test: prices in sync, form checks, emails, routing
+test/               node --test: form checks, emails, routing, the bot
 ```
 
 Every local CSS and JS link carries a `?v=` date tag; bump it on every page
@@ -237,15 +237,18 @@ and `height` attributes. If it does not, leave the `<canvas data-art="...">` in
 place and `interactive.js` draws a figure seeded by that key.
 
 
-## Contact form and pricing
+## Contact form
 
-The pricing section (on `services.html`, the page for clients; the home page
-stays the portfolio, with a link to it) and the form share one set of prices.
-The contact form is the same markup on both pages. Prices are written in
-`services.html` (shown in the section, and as `data-` attributes on the form's
-inputs, which `assets/js/form.js` adds up into the estimate) and in
-`worker/catalog.js` (used in the emails). `node --test test/*.test.js` fails
-if the two disagree, so change both together.
+Websites for businesses (services, prices, quotes, the old website checker)
+moved to the separate business site, **studio.ryanyarali.com** (its own repo,
+`studio-site`). This site is the portfolio only. The worker sends the old
+addresses there: `/services`, `/services.html`, `/check`, `/check.html`, and
+the client credit tags' `/?ref=<client>` (the ref comes along). The nav's
+"For businesses" link and the `.studio-card` on the home and About pages use
+that site's own look (the `--studio-*` tokens in `tokens.css`).
+
+The contact form is on the home page. `worker/catalog.js` still holds the
+form's topic labels used in the emails.
 
 The form posts JSON to `/api/contact`, handled by `worker/index.js`:
 
@@ -292,27 +295,6 @@ counting a device). It only talks to `TELEGRAM_CHAT_ID`.
   (`telegram.js`) are fetched; two misses in a row is "down", and Ryan hears
   once when a site goes down and once when it is back.
 
-### Check my website (`check.html`)
-
-A free tool for business owners: type a site's address, get a plain-words
-report. Linked from the Services page; `/check` redirects to it.
-
-- **Server:** `worker/check.js`. `POST /api/check` loads the page once with
-  a phone user agent and runs the sixteen checks in `CHECKS` (speed, on
-  Google, on phones); each has a plain "good" line, a "bad" line and a
-  "fix". `normalize()` only accepts public host names on the usual ports.
-- **Google's test:** `POST /api/check/lab` calls PageSpeed Insights, which
-  needs a free API key: `wrangler secret put PSI_KEY`. Without the secret
-  the page simply leaves that part out. It only runs for a site the same
-  visitor has just checked, once.
-- **Limits** (`LIMITS`): 8 sites a visitor a day, 200 in all, as `check`
-  rows in `events` (the host name is the `detail`).
-- **Telegram:** each check goes to Ryan with the site and what failed
-  (`alertCheck`): it is a lead.
-- **Page:** `assets/js/check.js` writes the report; "Get a free quote"
-  hands the result to the contact form through `sessionStorage`
-  (`form.js`). Styles are under "Check my website" in `bold.css`.
-
 ### Ask Ping (the chat)
 
 Visitors can put a question to Ping: tap him, the "Ask Ping" button that
@@ -324,9 +306,10 @@ end of `bold.css`.
 - **Server:** `worker/ping.js`, `POST /api/ping`. It runs on Cloudflare
   Workers AI through the `AI` binding in `wrangler.jsonc` (free up to 10,000
   Neurons a day). `MODELS` lists the model and its stand-in.
-- **What he knows:** only `FACTS` in `worker/ping.js`. Prices come from
-  `worker/catalog.js`; the rest is written out by hand, so **when the
-  Services page changes, change `FACTS` too**.
+- **What he knows:** only `FACTS` in `worker/ping.js`: Ryan, his skills and
+  his projects, written out by hand, so **when a project or the About page
+  changes, change `FACTS` too**. Website and price questions go to
+  studio.ryanyarali.com; he quotes no prices.
 - **Limits** (`LIMITS`): 20 questions a visitor a day and 150 a day in all,
   counted as `chat` rows in the `events` table (no text is stored). Past
   either, or if the model fails, he gives a fixed line with the phone number.

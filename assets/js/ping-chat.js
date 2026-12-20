@@ -23,8 +23,8 @@
 
   var KEY = "ping-chat";
   var MAX = 500;
-  var STARTERS = ["How much is a website?", "How long does it take?", "What do you need from me?"];
-  var HELLO = "Hi, I'm Ping. Ask me about Ryan's websites, what they cost, or how a project goes.";
+  var STARTERS = ["What is Ryan studying?", "Which project should I look at?", "Is he open to co-op?"];
+  var HELLO = "Hi, I'm Ping. Ask me about Ryan: his projects, his skills, or what he is looking for.";
   var FAIL = "I couldn't reach my server. Check your connection and ask again, or call or text Ryan at 604-729-3212.";
 
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -61,7 +61,7 @@
     '<header class="ask-head">' +
     '<span class="ask-face" aria-hidden="true"><img src="/favicon.svg" alt="" width="28" height="28" /></span>' +
     '<div class="ask-who"><h2 class="ask-title" id="ask-title">Ask Ping</h2>' +
-    '<p class="ask-sub">Quick answers about websites and prices</p></div>' +
+    '<p class="ask-sub">Quick answers about Ryan and his work</p></div>' +
     '<button type="button" class="ask-close" aria-label="Close the chat">' +
     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
     "</button></header>" +
@@ -147,14 +147,14 @@
     });
   }
 
-  // What to do next, under the latest answer: the form and the phone.
+  // What to do next, under the latest answer: the contact form and the résumé.
   function actions() {
     var old = log.querySelector(".ask-actions");
     if (old) old.remove();
     var box = document.createElement("p");
     box.className = "ask-actions";
     box.innerHTML =
-      '<a class="is-main" href="' + up + 'services.html#contact">Get a free quote</a>' + '<a href="tel:+16047293212">Call or text Ryan</a>';
+      '<a class="is-main" href="' + up + 'index.html#contact">Message Ryan</a>' + '<a href="' + up + 'Ryan-Yarali-Resume.pdf" download>Download the résumé</a>';
     log.appendChild(box);
     toEnd();
   }

@@ -9,7 +9,7 @@ Key facts:
 - Education: Computer Systems Technology Diploma, British Columbia Institute of Technology (BCIT), Data Communications & Cyber Security option. Sept 2025 to Apr 2027 (expected); currently in Term 3.
 - Location: Coquitlam, Greater Vancouver, BC, Canada
 - Looking for: internship, co-op and junior developer roles
-- Freelance web work (prices in CAD, starting points; fixed quote after a free 20-minute call; two rounds of changes included): portfolio site from $350; one-page site from $450; business website (up to 5 pages) from $900; bookings or online store from $1,500; care plan $39/month. Add-ons: extra page $90, second language (incl. Farsi/right-to-left) from $250, copywriting from $150, domain and email setup $60, LinkedIn refresh $80, rush delivery +25%. Also: website refresh from $400, Google Business Profile setup $150, custom web apps by quote. Referrals: the new client gets 10% off their first project and the referrer gets $50 off their next invoice. Details: https://ryanyarali.com/services.html
+- Websites for businesses: Ryan builds websites, bookings, online ordering, text messages and phone menus for small businesses on his separate business site, https://studio.ryanyarali.com (services, prices and quotes are there, not on this portfolio)
 - Work: 15+ projects shipped; four are shown publicly with the clients' permission (listed below), plus this site
 - Contact: the form at https://ryanyarali.com/#contact
 - GitHub: https://github.com/RyanYarali
@@ -39,9 +39,8 @@ Skills listed on the site:
 
 ## Pages
 
-- [Home](https://ryanyarali.com/): Who Ryan is, two ways in (hiring or a website), three featured client sites and contact
+- [Home](https://ryanyarali.com/): Who Ryan is, featured projects, a link to his business site and contact
 - [About](https://ryanyarali.com/about.html): Background, BCIT program, skills and tools, and the one-page résumé (https://ryanyarali.com/Ryan-Yarali-Resume.pdf)
-- [Services](https://ryanyarali.com/services.html): Website packages and prices for small businesses and portfolios, add-ons, referrals, client sites, FAQ and a quote form
 - [Projects](https://ryanyarali.com/projects.html): All projects with descriptions and tech stacks
 - [Termeh case study](https://ryanyarali.com/projects/termeh.html): Bilingual booking on a floor map, no double bookings, Telegram staff bot, admin panel, testing and launch
 - [Doorlook case study](https://ryanyarali.com/projects/doorlook.html): Portfolio filters, instant pricing, five-step booking, WordPress as code, speed and SEO
