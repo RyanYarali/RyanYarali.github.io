@@ -127,7 +127,7 @@
     onepage: "Your business, what you offer, and where you work...",
     business: "Your business, the pages you need, and any sites you like...",
     store: "What you book or sell, how you take payment now, and your timeline...",
-    other: "What you need and your timeline, and I'll send you a quote...",
+    other: "What would you like to tell me?",
   };
   const PACKAGES = ["portfolio", "onepage", "business", "store"];
   const refInput = document.getElementById("ref");
@@ -354,8 +354,7 @@
   const sendLog = document.getElementById("send-log");
 
   function trace(state, log, detail) {
-    // Ping (ping.js) carries the message along the route; he hears about
-    // the request through these events.
+    // Other scripts can follow the request through these events.
     document.dispatchEvent(
       new CustomEvent("contact:" + (state === "done" ? "sent" : state), { detail: detail || {} }),
     );
@@ -428,7 +427,7 @@
         token: await turnstileToken(),
       };
       // A stalled connection gives up after 15 seconds instead of leaving
-      // the button disabled (and Ping holding the envelope) for good.
+      // the button disabled for good.
       const controller = "AbortController" in window ? new AbortController() : null;
       const timeout = controller ? setTimeout(() => controller.abort(), 15000) : 0;
       const response = await fetch(endpoint, {

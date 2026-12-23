@@ -316,7 +316,7 @@ test("a replied lead that goes quiet gets one nudge; Mondays bring the week", as
   assert.match(sent.at(-1).text, /Your week[\s\S]*visitors[\s\S]*lead/);
 });
 
-// ==================== Ask Ping ====================
+// ==================== Ask Vega ====================
 
 import { SYSTEM, LIMITS, BUSY, OOPS, MODELS, conversation } from "../worker/ping.js";
 import { TOPICS as PING_TOPICS, money as pingMoney } from "../worker/catalog.js";
@@ -334,13 +334,13 @@ const ai = (answer) => {
 };
 const askPing = (text, headers) => call("/api/ping", { messages: [{ role: "user", content: text }], path: "/services.html" }, headers);
 
-test("Ping's fact sheet is about Ryan's work and sends website questions to the business site", () => {
+test("Vega's fact sheet is about Ryan's work and sends website questions to the business site", () => {
   for (const t of Object.values(PING_TOPICS)) if (t.from) assert.ok(!SYSTEM.includes(pingMoney(t.from)), `no price for ${t.label}`);
   assert.match(SYSTEM, /point them to ryanyarali\.com/);
   assert.match(SYSTEM, /Never invent facts, prices/);
 });
 
-test("Ping answers from the model, tells Ryan, and stores no text", async () => {
+test("Vega answers from the model, tells Ryan, and stores no text", async () => {
   env.AI = ai("A business website starts at **$900**.");
   const res = await askPing("How much is a website for my salon?");
   const out = await res.json();
@@ -350,15 +350,15 @@ test("Ping answers from the model, tells Ryan, and stores no text", async () => 
   assert.equal(env.AI.calls[0].input.messages[0].role, "system");
   const row = env.DB.raw.prepare("SELECT kind, detail, path FROM events").get();
   assert.deepEqual({ ...row }, { kind: "chat", detail: null, path: "/services.html" });
-  const note = sent.find((m) => m.method === "sendMessage" && m.text.includes("asked Ping"));
+  const note = sent.find((m) => m.method === "sendMessage" && m.text.includes("asked Vega"));
   assert.ok(note, "Ryan is told");
   assert.match(note.text, /salon/);
   assert.equal(note.disable_notification, false); // a visitor's first question rings
   await askPing("And how long does it take?");
-  assert.equal(sent.filter((m) => m.text && m.text.includes("asked Ping")).at(-1).disable_notification, true);
+  assert.equal(sent.filter((m) => m.text && m.text.includes("asked Vega")).at(-1).disable_notification, true);
 });
 
-test("Ping falls back to the second model, then to a fixed line", async () => {
+test("Vega falls back to the second model, then to a fixed line", async () => {
   env.AI = ai((model) => (model === MODELS[0] ? { response: "" } : { choices: [{ message: { content: "From the stand-in." } }] }));
   assert.equal((await (await askPing("Hello there")).json()).reply, "From the stand-in.");
   env.AI = ai(new Error("3040: out of neurons"));
@@ -366,7 +366,7 @@ test("Ping falls back to the second model, then to a fixed line", async () => {
   assert.deepEqual(out, { ok: false, reply: OOPS });
 });
 
-test("Ping stops at the daily limit and refuses other sites and bots", async () => {
+test("Vega stops at the daily limit and refuses other sites and bots", async () => {
   env.AI = ai("ok");
   for (let i = 0; i < LIMITS.perVisitor; i++) assert.equal((await (await askPing("q" + i)).json()).ok, true);
   const over = await (await askPing("one more")).json();

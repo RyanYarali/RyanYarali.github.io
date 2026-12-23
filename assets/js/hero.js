@@ -189,7 +189,7 @@
     if (conn && conn.saveData) return;
 
     function go() {
-      import("./hero-globe.js?v=20261220")
+      import("./hero-globe.js?v=20261224")
         .then(function (mod) {
           mod.mount(host, { reduced: reduced });
         })
@@ -203,6 +203,12 @@
       else setTimeout(go, 200);
     }
 
+    // Fetch it now, quietly; start it once the page has settled.
+    var link = document.createElement("link");
+    link.rel = "modulepreload";
+    link.href = new URL("assets/js/hero-globe.js?v=20261224", document.baseURI).href;
+    link.fetchPriority = "low";
+    document.head.appendChild(link);
     if (document.readyState === "complete") idle();
     else window.addEventListener("load", idle, { once: true });
   }

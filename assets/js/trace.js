@@ -7,7 +7,7 @@
  * rough place, provider, device, screen, languages, clock), then things that
  * are made up (camera, photos, chats, an "upload to Ryan"). It ends on
  * "SENT." and the site comes back; Ryan tells the friend himself that it was
- * a joke. With &reveal=1 in the link Ping owns up on the spot instead and
+ * a joke. With &reveal=1 in the link Vega owns up on the spot instead and
  * says which part was real and which was made up.
  *
  * Rules it keeps: it asks for no permission (no camera, microphone or
@@ -20,7 +20,7 @@
  *
  *   ?s=  the name, base64 (btoa("ATIEH") -> QVRJRUg), or
  *   ?n=  the name as plain text, for a link that is quick to write
- *   ?reveal=1  end with Ping's explanation
+ *   ?reveal=1  end with Vega's explanation
  *   ?x=  optional extra lines, base64, split on "|": shown as things
  *        "Ryan told me" (kept out of this file so they stay private)
  */
@@ -116,7 +116,7 @@
   var chatted = 0;
   try {
     pickedTheme = localStorage.getItem("portfolio-theme-override") || "";
-    chatted = (JSON.parse(sessionStorage.getItem("ping-chat") || "[]") || []).length;
+    chatted = (JSON.parse(sessionStorage.getItem("vega-chat") || "[]") || []).length;
   } catch (e) {}
 
   // Sunrise and sunset for a place, for the solar noon nearest to now.
@@ -360,9 +360,7 @@
     "#tr .tr-flash{position:absolute;inset:0;z-index:7;background:#fff;pointer-events:none;animation:tr-flash .7s forwards}" +
     "#tr .tr-end{position:absolute;inset:0;z-index:8;background:#0a0a0b;display:flex;align-items:center;justify-content:center;padding:20px 20px calc(20px + env(safe-area-inset-bottom));overflow:auto;touch-action:pan-y;animation:tr-in .5s both}" +
     "#tr .tr-card{max-width:440px;width:100%;margin:auto;text-align:center;font-family:'Familjen Grotesk',system-ui,sans-serif;font-size:16px;line-height:1.5;color:#d9dde3}" +
-    "#tr .tr-ping{width:114px;height:132px;margin:0 auto 6px;display:block;overflow:visible;animation:tr-hop .9s steps(2) infinite}" +
-    "#tr .tr-ping .px-arms-rest,#tr .tr-ping .px-eyes-open{display:none}" +
-    "#tr .tr-ping .px-arms-cheer,#tr .tr-ping .px-eyes-happy{display:block}" +
+    "#tr .tr-star{width:120px;height:120px;margin:0 auto 6px;display:block;overflow:visible;animation:tr-hop .9s steps(2) infinite}" +
     "#tr .tr-card h2{margin:0 0 6px;font:400 44px/1 'Silkscreen',monospace;color:#4d7aff}" +
     "#tr .tr-card h3{margin:0 0 14px;font-size:21px;line-height:1.25;color:#fff;font-weight:600}" +
     "#tr .tr-card dl{margin:0 0 16px;text-align:left;border:1px solid #23262c;border-radius:14px;overflow:hidden}" +
@@ -381,7 +379,7 @@
     "@keyframes tr-hop{50%{transform:translateY(-6px)}}" +
     "@keyframes tr-break{0%,100%{transform:none;filter:none}12%{transform:translate(-5px,2px) skewX(-2deg);filter:hue-rotate(80deg) saturate(2.4)}26%{transform:translate(6px,-3px);filter:invert(1)}40%{transform:translate(-3px,4px) skewX(3deg);filter:hue-rotate(-60deg) contrast(1.7)}58%{transform:translate(4px,1px) scaleY(1.02);filter:saturate(0) contrast(2)}74%{transform:translate(-7px,-2px) skewX(-4deg);filter:hue-rotate(150deg) saturate(3)}88%{transform:translate(2px,3px);filter:invert(1) hue-rotate(180deg)}}" +
     "html.tr-break body{animation:tr-break .46s steps(1) 3}" +
-    "@media (prefers-reduced-motion:reduce){html.tr-break body{animation:none}#tr .tr-rec,#tr .tr-ping{animation:none}}";
+    "@media (prefers-reduced-motion:reduce){html.tr-break body{animation:none}#tr .tr-rec,#tr .tr-star{animation:none}}";
 
   var root, log, live, cancels, taps, awayAt, awayTotal, running, phase, frame;
   var scrolled = 0;
@@ -679,7 +677,7 @@
     await head("RIGHT NOW");
     await row("visit", firstVisit ? "your first time on this site. bad timing." : "not your first time here. i remember.");
     if (pickedTheme) await row("last time", "you switched my site to " + pickedTheme + " mode");
-    if (chatted) await row("this tab", "you were talking to ping earlier");
+    if (chatted) await row("this tab", "you were talking to vega earlier");
     if (scrolled > 40) await row("scrolled", scrolled.toLocaleString() + " px before i stopped you");
     await row("on this page", Math.round((performance.now() - started) / 1000) + " seconds");
     await row("taps", taps ? taps + " (i felt every one)" : "0. frozen?");
@@ -721,7 +719,7 @@
     var LIST = [
       "selfies/ (347 photos)", "selfies/deleted/ (91 photos, the bad ones)", "screenshots/ (1,204)", "screenshots/my-website-roasts/ (38)",
       "camera roll: last 30 days", "notes: \"passwords\"", "notes: \"do not open\"", "search: \"how to roast a website\"",
-      "search: \"is ping cute\"", "search: \"how to make a portfolio better than ryan\"", "voice messages (52)", "chats: last 2,000 messages",
+      "search: \"is vega real\"", "search: \"how to make a portfolio better than ryan\"", "voice messages (52)", "chats: last 2,000 messages",
       "chats: everything you said about ryan", "saved wi-fi passwords (11)", "screen time: 9h 41m a day", "most used emoji: 💀",
       "alarms: 6 snoozed this morning", "playlist: \"sad songs 3am\"", "keyboard: words you typed then deleted", "location history: 90 days",
       "front camera: 14 frames", "microphone: 00:21 recording", "contacts.vcf (316)", "browser tabs (47 open)",
@@ -744,7 +742,7 @@
     phase = "count";
     var c = root.appendChild(el("div", "tr-big"));
     var n = c.appendChild(el("div", "tr-count"));
-    var under = c.appendChild(el("p", "", "say sorry to ping. quickly."));
+    var under = c.appendChild(el("p", "", "say sorry to vega. quickly."));
     for (var k = 5; k >= 1; k--) {
       n.textContent = k;
       beep(k === 1 ? 990 : 660, 160, 0.06);
@@ -769,13 +767,13 @@
     var end = root.appendChild(el("div", "tr-end"));
     var card = end.appendChild(el("div", "tr-card"));
     var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("class", "tr-ping");
+    svg.setAttribute("class", "tr-star");
     svg.setAttribute("aria-hidden", "true");
-    if (window.PingSprite) {
-      window.PingSprite.build(svg);
-      card.appendChild(svg);
-    }
-    card.appendChild(el("h2", "", "PING!"));
+    svg.setAttribute("viewBox", "0 0 128 128");
+    svg.innerHTML =
+      '<circle cx="64" cy="64" r="62" fill="#0b1020"/><g fill="none" stroke-width="5" stroke-linecap="round"><path d="M64 15a49 49 0 0 1 45.4 67.4" stroke="#7fd4ff"/><path d="M64 113a49 49 0 0 1-44-27.5" stroke="#9d8cff"/></g><path d="M64 26l5.2 32.8L102 64l-32.8 5.2L64 102l-5.2-32.8L26 64l32.8-5.2z" fill="#f3fbff"/>';
+    card.appendChild(svg);
+    card.appendChild(el("h2", "", "GOTCHA!"));
     card.appendChild(el("h3", "", (early ? "Ok, ok. Breathe, " : "Got you, ") + NAME + "."));
     var dl = card.appendChild(el("dl"));
     [
@@ -787,9 +785,9 @@
       d.appendChild(el("dt", "", r[1]));
       d.appendChild(el("dd", "", r[2]));
     });
-    card.appendChild(el("p", "", "Now be nice about the website. Ping has feelings."));
+    card.appendChild(el("p", "", "Now be nice about the website. Vega is watching."));
     var btns = card.appendChild(el("div", "tr-btns"));
-    var sorry = btns.appendChild(el("button", "is-main", "Sorry, Ping 🙏"));
+    var sorry = btns.appendChild(el("button", "is-main", "Sorry, Vega 🙏"));
     var again = btns.appendChild(el("button", "", "Watch it again"));
     sorry.type = again.type = "button";
     sorry.addEventListener("click", function () {

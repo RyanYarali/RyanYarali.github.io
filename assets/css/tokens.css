@@ -1,6 +1,6 @@
 /* ==================== Design Tokens ====================
  * One colour story: neutral near-black and off-white, and a single electric
- * blue used sparingly (Ping, the route, the name, the main button). The
+ * blue used sparingly (the name, the main button, links). The
  * colour is rare on purpose, so it hits when it appears. Everything
  * downstream reads these variables and never a literal.
  * ======================================================= */
@@ -9,20 +9,6 @@
   --font-display: "Familjen Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-sans: "Familjen Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  /* Ping's dialog header only. */
-  --font-pixel: "Silkscreen", "IBM Plex Mono", ui-monospace, monospace;
-  /* A guest style: the business site's own look (studio.ryanyarali.com),
-     used only by the way there (.nav-studio, .studio-card). Same in light
-     and dark, because it is that site's night. */
-  --font-studio: "Bricolage Grotesque", "Familjen Grotesk", -apple-system, sans-serif;
-  --studio-ink: #12141c;
-  --studio-ink-2: #1a1d28;
-  --studio-cream: #f3ebdd;
-  --studio-dim: #b9bdcb;
-  --studio-amber: #ffb43a;
-  --studio-amber-glow: rgba(255, 180, 58, 0.75);
-  --studio-rule: rgba(243, 235, 221, 0.14);
-
   --line-height-tight: 1.06;
   --line-height-snug: 1.35;
   --line-height-normal: 1.6;
@@ -51,14 +37,9 @@
      so it is the same in both themes. */
   --color-glare: rgba(255, 255, 255, 0.34);
 
-  /* Ping, the pixel sprite: highlight and shade of the accent, a deep navy
-     outline and ink, his tongue, and his ground shadow. */
+  /* Light and shade of the accent, for the pixel icons on the About page. */
   --px-hi: #7f9bff;
   --px-lo: #1638b8;
-  --px-outline: #0a1240;
-  --px-ink: #0a1030;
-  --px-tongue: #ff8fb3;
-  --px-shadow: rgba(10, 10, 11, 0.16);
 
   --color-danger: #a32b22;
   --color-success: #1f6b47;
@@ -109,10 +90,9 @@ html[data-theme="dark"] {
   --color-border: rgba(237, 237, 237, 0.12);
   --color-border-strong: rgba(237, 237, 237, 0.28);
 
+
   --px-hi: #a9bfff;
   --px-lo: #2a4bd0;
-  --px-outline: #0c1640;
-  --px-shadow: rgba(0, 0, 0, 0.5);
 
   --color-danger: #e0827a;
   --color-success: #6fb894;

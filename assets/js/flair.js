@@ -9,7 +9,7 @@
  *                 speeds up with fast scrolling
  *   header        the bar lifts into a glass capsule on scroll, and a pill
  *                 glides between the nav links
- *   pixel icons   the skill tiles' icons, drawn on a 12 x 12 grid in Ping's
+ *   pixel icons   the skill tiles' icons, drawn on a 12 x 12 grid in the site's
  *                 pixel style, booting in pixel by pixel and animating in
  *                 two frames when a tile is hovered or (on a touch screen)
  *                 in the middle of the screen
@@ -652,7 +652,7 @@
     dlg.setAttribute("aria-label", "Site terminal");
     dlg.innerHTML =
       '<div class="term-bar"><span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
-      '<span class="term-title">ping@ryanyarali.com: ~</span>' +
+      '<span class="term-title">vega@ryanyarali.com: ~</span>' +
       '<button type="button" class="term-close" aria-label="Close the terminal">esc</button></div>' +
       '<div class="term-body">' +
       '<label class="term-prompt"><span aria-hidden="true">$</span>' +
