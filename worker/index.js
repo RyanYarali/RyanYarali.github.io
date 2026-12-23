@@ -1,4 +1,4 @@
-// ryanyarali.com on Cloudflare. The site itself is static files (wrangler.jsonc
+// portfolio.ryanyarali.com on Cloudflare. The site itself is static files (wrangler.jsonc
 // serves the repo); this Worker only runs for:
 //   POST /api/contact   the contact form: check, save to D1, text Ryan on
 //                       Telegram (email if that fails), thank the sender
@@ -12,12 +12,11 @@
 //   the 9:00 cron       the bot's morning summary (and Monday's week)
 //   the 5-minute cron   checks that the clients' sites are up
 //   /services, /check and /?ref=<client>: websites for businesses moved to
-//                       studio.ryanyarali.com, so these old addresses go there
+//                       ryanyarali.com, so these old addresses go there
 //   "/" and other folders, which get their index.html
-//   any other path that isn't a file here, which is passed to GitHub Pages,
-//   where the client previews live (ryanyarali.com/taha-portfolio and the
-//   rest are project pages of Ryan's GitHub account). GitHub's 404 becomes
-//   the site's own 404 page.
+//   any other path, which gets the site's own 404 page
+// The main domain, ryanyarali.com, is the business site (repo studio-site). It
+// passes old portfolio addresses, the bot's webhook and the joke link to here.
 
 import { TOPICS, ADDONS, isPackage, estimate } from "./catalog.js";
 import { ownerMail, senderMail, send } from "./mail.js";
@@ -26,8 +25,7 @@ import { trace, done as traceDone } from "./trace.js";
 import { alertHit, alertLead, morning, setup, watch, webhook } from "./telegram.js";
 import { bcDay, recordHit, visitorId } from "./visits.js";
 
-const GITHUB = "https://ryanyarali.github.io";
-const STUDIO = "https://studio.ryanyarali.com";
+const BUSINESS = "https://ryanyarali.com";
 const MORNING = "0 16 * * *";
 const PER_HOUR = 5; // messages from one visitor
 const MAX_BODY = 20000; // bytes
@@ -35,12 +33,6 @@ const MAX_BODY = 20000; // bytes
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    // One address: www goes to the bare domain. This catches "/" and every
-    // page the Worker serves; a Cloudflare redirect rule catches the files.
-    if (url.hostname.startsWith("www.")) {
-      url.hostname = url.hostname.slice(4);
-      return Response.redirect(url.toString(), 301);
-    }
     if (url.pathname === "/api/contact") return contact(request, env, ctx, url);
     if (url.pathname === "/api/hit") return hit(request, env, ctx, url);
     if (url.pathname === "/api/ping") return chat(request, env, ctx, url);
@@ -52,13 +44,13 @@ export default {
     // Websites for businesses live on their own site now. The "Site by Ryan
     // Yarali" credit on client sites links to /?ref=<client>: whoever clicks it
     // is shopping for a website, so they go there too (the ref comes along).
-    if (url.pathname === "/" && url.searchParams.has("ref")) return Response.redirect(`${STUDIO}/${url.search}`, 302);
-    if (/^\/(services|check)(\.html|\/)?$/.test(url.pathname)) return Response.redirect(`${STUDIO}/${url.search}`, 301);
+    if (url.pathname === "/" && url.searchParams.has("ref")) return Response.redirect(`${BUSINESS}/${url.search}`, 302);
+    if (/^\/(services|check)(\.html|\/)?$/.test(url.pathname)) return Response.redirect(`${BUSINESS}/${url.search}`, 301);
     if (url.pathname.endsWith("/")) {
       const index = await env.ASSETS.fetch(new URL(url.pathname + "index.html", url.origin), request);
       if (index.status !== 404) return index;
     }
-    return fromGitHub(request, env, url);
+    return notFound(env, url);
   },
 
   // Two timers (wrangler.jsonc): the morning summary at 9:00 B.C. time, and
@@ -91,26 +83,8 @@ function json(body, status = 200) {
   });
 }
 
-// ==================== Client previews ====================
-
-async function fromGitHub(request, env, url) {
-  const seg = url.pathname.split("/")[1];
-  if ((request.method === "GET" || request.method === "HEAD") && /^[\w.-]+$/.test(seg || "")) {
-    const res = await fetch(GITHUB + url.pathname + url.search, {
-      method: request.method,
-      headers: { Accept: request.headers.get("Accept") || "*/*" },
-      redirect: "manual",
-    });
-    if (res.status !== 404) {
-      const headers = new Headers(res.headers);
-      // "/taha-portfolio" -> "/taha-portfolio/" comes back pointing at
-      // github.io; keep the visitor on this domain.
-      const loc = headers.get("Location");
-      if (loc && loc.startsWith(GITHUB)) headers.set("Location", url.origin + loc.slice(GITHUB.length));
-      return new Response(res.body, { status: res.status, headers });
-    }
-  }
-  // Not a file here and not on GitHub: the site's own 404 page.
+// Not a file here: the site's own 404 page.
+async function notFound(env, url) {
   const page = await env.ASSETS.fetch(new URL("/404.html", url.origin));
   return new Response(page.body, { status: 404, headers: page.headers });
 }

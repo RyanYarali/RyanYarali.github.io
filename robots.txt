@@ -1,4 +1,4 @@
-# robots.txt for ryanyarali.com, the portfolio of Ryan Yarali
+# robots.txt for portfolio.ryanyarali.com, the portfolio of Ryan Yarali
 #
 # Everything is open to crawlers, search engines and AI assistants alike.
 # resume.html and 404.html stay crawlable on purpose: they carry a
@@ -28,4 +28,4 @@ User-agent: DuckAssistBot
 User-agent: MistralAI-User
 Allow: /
 
-Sitemap: https://ryanyarali.com/sitemap.xml
+Sitemap: https://portfolio.ryanyarali.com/sitemap.xml

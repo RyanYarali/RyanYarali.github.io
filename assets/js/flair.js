@@ -628,7 +628,7 @@
       { cmd: "about", desc: "Who I am, what I'm studying, my résumé", go: base + "about.html" },
       { cmd: "projects", desc: "Every project, with the case studies", go: base + "projects.html" },
       { cmd: "skills", desc: "Languages, stack and tools", go: base + "about.html#skills" },
-      { cmd: "studio", desc: "Websites for businesses: studio.ryanyarali.com", go: "https://studio.ryanyarali.com" },
+      { cmd: "studio", desc: "Websites for businesses: ryanyarali.com", go: "https://ryanyarali.com" },
       { cmd: "contact", desc: "Send me a message", go: home("#contact") },
       { cmd: "resume", desc: "My résumé (PDF)", go: base + "Ryan-Yarali-Resume.pdf" },
       { cmd: "termeh", desc: "Case study: Termeh Cafe & Restaurant", go: base + "projects/termeh.html" },

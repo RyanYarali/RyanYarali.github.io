@@ -55,9 +55,9 @@ const ctx = () => {
 };
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1";
 const req = (path, body, headers = {}) =>
-  new Request("https://ryanyarali.com" + path, {
+  new Request("https://portfolio.ryanyarali.com" + path, {
     method: "POST",
-    headers: { "User-Agent": UA, "CF-Connecting-IP": "1.2.3.4", "Content-Type": "application/json", Origin: "https://ryanyarali.com", ...headers },
+    headers: { "User-Agent": UA, "CF-Connecting-IP": "1.2.3.4", "Content-Type": "application/json", Origin: "https://portfolio.ryanyarali.com", ...headers },
     body: JSON.stringify(body),
   });
 async function call(path, body, headers) {
@@ -69,21 +69,21 @@ async function call(path, body, headers) {
 const tgUpdate = (update) => call("/api/telegram", update, { "X-Telegram-Bot-Api-Secret-Token": "s3cret" });
 
 test("sources: credit tags, friend links, AI, search, social, direct", () => {
-  const s = (query, referrer) => sourceOf({ query, referrer }, "ryanyarali.com");
+  const s = (query, referrer) => sourceOf({ query, referrer }, "portfolio.ryanyarali.com");
   assert.equal(s("ref=nooklook", ""), "credit:nooklook");
   assert.equal(s("", "https://www.vancobab.ca/menu"), "credit:vancobab");
   assert.equal(s("friend=Jane-Doe", ""), "friend:Jane Doe");
   assert.equal(s("", "https://chatgpt.com/"), "ai:ChatGPT");
   assert.equal(s("", "https://www.google.ca/"), "search:Google");
   assert.equal(s("", "https://www.linkedin.com/in/x"), "social:LinkedIn");
-  assert.equal(s("", "https://ryanyarali.com/projects.html"), "internal");
+  assert.equal(s("", "https://portfolio.ryanyarali.com/projects.html"), "internal");
   assert.equal(s("", ""), "direct");
   assert.equal(sourceLabel("credit:nooklook"), "credit tag on Nooklook");
 });
 
 test("a visit from a credit tag is counted and pings Ryan once a day", async () => {
   await call("/api/hit", { id: "visit-0001", path: "/", r: "https://nooklook.ca/", q: "ref=nooklook" });
-  await call("/api/hit", { id: "visit-0002", path: "/projects/nooklook.html", r: "https://ryanyarali.com/" });
+  await call("/api/hit", { id: "visit-0002", path: "/projects/nooklook.html", r: "https://portfolio.ryanyarali.com/" });
   await call("/api/hit", { id: "visit-0001", s: 75 });
   const rows = env.DB.raw.prepare("SELECT path, source, seconds, device FROM visits ORDER BY created_at").all();
   assert.equal(rows.length, 2);
@@ -103,7 +103,7 @@ test("bots and other sites' pages aren't counted", async () => {
 
 test("a lead arrives in Telegram with where they came from and what they viewed", async () => {
   await call("/api/hit", { id: "visit-0010", path: "/", q: "friend=Jane-Doe" });
-  await call("/api/hit", { id: "visit-0011", path: "/projects/nooklook.html", r: "https://ryanyarali.com/" });
+  await call("/api/hit", { id: "visit-0011", path: "/projects/nooklook.html", r: "https://portfolio.ryanyarali.com/" });
   const res = await call("/api/contact", {
     topic: "business", addons: ["care"], name: "Mina Rahimi", email: "mina@example.com",
     message: "I need a website for my salon in Burnaby.", ref: "Jane Doe",
@@ -196,7 +196,7 @@ const DESKTOP = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130 Safari/537
 
 test("a résumé download pings Ryan once, with what the visitor read first", async () => {
   await call("/api/hit", { id: "visit-0100", path: "/", r: "https://www.linkedin.com/feed/" });
-  await call("/api/hit", { id: "visit-0101", path: "/about.html", r: "https://ryanyarali.com/" });
+  await call("/api/hit", { id: "visit-0101", path: "/about.html", r: "https://portfolio.ryanyarali.com/" });
   await call("/api/hit", { id: "visit-0101", e: "resume" });
   await call("/api/hit", { id: "visit-0101", e: "resume" });
   const pings = sent.filter((m) => /Résumé downloaded/.test(m.text || ""));
@@ -220,10 +220,10 @@ test("events need a real page view, a known kind, and are clipped", async () => 
 
 test("a third page makes a visitor hot, once; time and depth are kept", async () => {
   await call("/api/hit", { id: "visit-0120", path: "/" });
-  await call("/api/hit", { id: "visit-0121", path: "/projects.html", r: "https://ryanyarali.com/" });
+  await call("/api/hit", { id: "visit-0121", path: "/projects.html", r: "https://portfolio.ryanyarali.com/" });
   assert.equal(sent.filter((m) => /good look/.test(m.text || "")).length, 0);
-  await call("/api/hit", { id: "visit-0122", path: "/projects/termeh.html", r: "https://ryanyarali.com/projects.html" });
-  await call("/api/hit", { id: "visit-0123", path: "/about.html", r: "https://ryanyarali.com/" });
+  await call("/api/hit", { id: "visit-0122", path: "/projects/termeh.html", r: "https://portfolio.ryanyarali.com/projects.html" });
+  await call("/api/hit", { id: "visit-0123", path: "/about.html", r: "https://portfolio.ryanyarali.com/" });
   await call("/api/hit", { id: "visit-0123", s: 40, d: 82 });
   await call("/api/hit", { id: "visit-0123", s: 55, d: 30 }); // a later beacon never lowers the depth
   const hot = sent.filter((m) => /good look/.test(m.text || ""));
@@ -336,7 +336,7 @@ const askPing = (text, headers) => call("/api/ping", { messages: [{ role: "user"
 
 test("Ping's fact sheet is about Ryan's work and sends website questions to the business site", () => {
   for (const t of Object.values(PING_TOPICS)) if (t.from) assert.ok(!SYSTEM.includes(pingMoney(t.from)), `no price for ${t.label}`);
-  assert.match(SYSTEM, /studio\.ryanyarali\.com/);
+  assert.match(SYSTEM, /point them to ryanyarali\.com/);
   assert.match(SYSTEM, /Never invent facts, prices/);
 });
 
