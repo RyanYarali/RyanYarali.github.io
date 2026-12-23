@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://portfolio.ryanyarali.com/</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -13,7 +13,7 @@
 
   <url>
     <loc>https://portfolio.ryanyarali.com/about.html</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -23,14 +23,14 @@
 
   <url>
     <loc>https://portfolio.ryanyarali.com/projects.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
     <loc>https://portfolio.ryanyarali.com/projects/termeh.html</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>
@@ -40,7 +40,7 @@
 
   <url>
     <loc>https://portfolio.ryanyarali.com/projects/doorlook.html</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>
@@ -50,7 +50,7 @@
 
   <url>
     <loc>https://portfolio.ryanyarali.com/projects/nooklook.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>
@@ -60,7 +60,7 @@
 
   <url>
     <loc>https://portfolio.ryanyarali.com/projects/vancobab.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>
@@ -70,7 +70,7 @@
 
   <url>
     <loc>https://portfolio.ryanyarali.com/projects/taskmate.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>
@@ -80,7 +80,7 @@
 
   <url>
     <loc>https://portfolio.ryanyarali.com/projects/foodroutes.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>
@@ -90,7 +90,7 @@
 
   <url>
     <loc>https://portfolio.ryanyarali.com/projects/hackertycoon.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>
@@ -100,7 +100,7 @@
 
   <url>
     <loc>https://portfolio.ryanyarali.com/projects/this-site.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
@@ -109,7 +109,7 @@
   </url>
   <url>
     <loc>https://portfolio.ryanyarali.com/privacy.html</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>

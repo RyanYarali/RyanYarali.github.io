@@ -111,7 +111,6 @@
 
   // What this site already keeps in the visitor's own browser.
   var me = document.currentScript;
-  var firstVisit = !!(me && me.dataset.first === "1");
   var pickedTheme = "";
   var chatted = 0;
   try {
@@ -675,7 +674,6 @@
     }
 
     await head("RIGHT NOW");
-    await row("visit", firstVisit ? "your first time on this site. bad timing." : "not your first time here. i remember.");
     if (pickedTheme) await row("last time", "you switched my site to " + pickedTheme + " mode");
     if (chatted) await row("this tab", "you were talking to vega earlier");
     if (scrolled > 40) await row("scrolled", scrolled.toLocaleString() + " px before i stopped you");

@@ -376,78 +376,57 @@
   }
 
   // ==================== Header ====================
-  // The bar lifts into a glass capsule once the page is scrolled, and a pill
-  // glides between the links: to the one under the pointer, then back to the
-  // current section's (main.js marks it .active as the page scrolls).
+  // The bar gets its ground once the page has moved. On a phone it leaves
+  // while you read down and is back with the first scroll up. A chip marks
+  // the page (or, on the home page, Contact) in the tabs.
 
   function initHeader() {
-    var nav = document.querySelector(".navbar");
-    if (!nav) return;
-    function lift() {
-      nav.classList.toggle("is-scrolled", window.scrollY > 8);
+    var bar = document.querySelector(".bar");
+    var tabs = document.getElementById("tabs");
+    if (!bar || !tabs) return;
+    var last = window.scrollY;
+    function onScroll() {
+      var y = Math.max(0, window.scrollY);
+      bar.classList.toggle("is-scrolled", y > 8);
+      if (Math.abs(y - last) < 6) return;
+      bar.classList.toggle("is-away", y > last && y > 160);
+      last = y;
     }
-    lift();
-    window.addEventListener("scroll", lift, { passive: true });
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    bar.addEventListener("focusin", function () {
+      bar.classList.remove("is-away");
+    });
 
-    var list = document.getElementById("nav-links");
-    if (!list) return;
-    var links = [].slice.call(list.querySelectorAll(".nav-link"));
-    var pill = document.createElement("li");
-    pill.className = "nav-pill";
-    pill.setAttribute("aria-hidden", "true");
-    list.appendChild(pill);
-
-    function current() {
-      // A live section link (Contact, on the home page) wins over the page's.
-      return list.querySelector(".nav-link.active") || list.querySelector(".nav-link[aria-current='page']");
-    }
-
-    function place(link) {
-      if (!link || !link.offsetWidth) {
-        pill.style.opacity = "0";
-        return;
+    var chip = document.createElement("span");
+    chip.className = "tab-chip";
+    chip.setAttribute("aria-hidden", "true");
+    tabs.appendChild(chip);
+    var on = null;
+    function mark() {
+      // A section in view (Contact, on the home page) wins over the page.
+      var link = tabs.querySelector(".tab.active") || tabs.querySelector('.tab[aria-current="page"]');
+      if (link !== on) {
+        if (on) on.classList.remove("is-on");
+        if (link) link.classList.add("is-on");
+        on = link;
       }
-      var lr = list.getBoundingClientRect();
-      var r = link.getBoundingClientRect();
-      pill.style.width = r.width.toFixed(1) + "px";
-      pill.style.height = r.height.toFixed(1) + "px";
-      pill.style.top = (r.top - lr.top).toFixed(1) + "px";
-      pill.style.transform = "translateX(" + (r.left - lr.left).toFixed(1) + "px)";
-      pill.style.opacity = "1";
+      chip.style.opacity = link ? "1" : "0";
+      if (!link) return;
+      chip.style.width = link.offsetWidth + "px";
+      chip.style.transform = "translateX(" + link.offsetLeft + "px)";
     }
-
-    links.forEach(function (a) {
-      a.addEventListener("pointerenter", function (e) {
-        // A finger has no hover: on a touch screen the pill would be left
-        // behind on whatever was last touched.
-        if (e.pointerType && e.pointerType !== "mouse") return;
-        place(a);
-      });
-      a.addEventListener("focus", function () {
-        place(a);
-      });
-    });
-    list.addEventListener("pointerleave", function () {
-      place(current());
-    });
-    list.addEventListener("focusout", function () {
-      place(current());
-    });
-    new MutationObserver(function () {
-      place(current());
-    }).observe(list, { attributes: true, subtree: true, attributeFilter: ["class"] });
-    window.addEventListener("resize", function () {
-      place(current());
-    });
-    // The first placement waits for the fonts, which set the links' widths.
-    var settle = function () {
-      pill.style.transition = "none";
-      place(current());
-      void pill.offsetWidth;
-      pill.style.transition = "";
-    };
+    function settle() {
+      chip.style.transition = "none";
+      mark();
+      void chip.offsetWidth;
+      chip.style.transition = "";
+    }
+    settle();
+    tabs.classList.add("is-live");
+    new MutationObserver(mark).observe(tabs, { attributes: true, subtree: true, attributeFilter: ["class"] });
+    window.addEventListener("resize", settle);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(settle);
-    else settle();
   }
 
   // ==================== Pixel resolve ====================
@@ -733,7 +712,7 @@
       }
       if (c.go.charAt(0) === "#") {
         var target = document.querySelector(c.go);
-        var link = document.querySelector('.nav-link[href="' + c.go + '"]');
+        var link = document.querySelector('.tab[href="' + c.go + '"]');
         // The nav already knows how to reach a stacked section properly.
         if (link) link.click();
         else if (target) target.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });

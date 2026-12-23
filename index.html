@@ -18,15 +18,12 @@
       })();
     </script>
     <script>
-      // Decides before first paint whether the hero animates, and whether this
-      // is a first visit that gets the intro. hero.js acts on these classes;
-      // motion.css shows the content anyway if it never runs.
+      // Decides before first paint whether the hero animates. hero.js acts on
+      // the class; motion.css shows the content anyway if it never runs.
       (function () {
         try {
           if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-          var d = document.documentElement;
-          d.classList.add("hero-anim");
-          if (!localStorage.getItem("ry-intro-seen")) d.classList.add("intro-pending");
+          document.documentElement.classList.add("hero-anim");
         } catch (e) {}
       })();
     </script>
@@ -64,25 +61,31 @@
     />
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="assets/css/tokens.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/reset.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/typography.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/layout.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/components.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/pages.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/interactive.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/motion.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/bold.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/vega.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/clean.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/style.css?v=20261224" />
+    <link rel="stylesheet" href="assets/css/tokens.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/reset.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/typography.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/layout.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/components.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/pages.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/interactive.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/motion.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/bold.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/vega.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/clean.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/nav.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/style.css?v=20261230" />
 
+
+    <!-- The globe's code, fetched early and quietly -->
+    <link rel="modulepreload" href="assets/js/hero-globe.js?v=20261230" fetchpriority="low" />
+    <link rel="modulepreload" href="assets/vendor/three/three.module.min.js" fetchpriority="low" />
+    <link rel="modulepreload" href="assets/vendor/three/three.core.min.js" fetchpriority="low" />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=5" />
-    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
-    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="icon" href="/favicon.ico?v=6" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=6" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=6" />
+    <link rel="manifest" href="/site.webmanifest" />
 
     <!-- Sitemap -->
     <link
@@ -139,7 +142,8 @@
             "telephone": "+1-604-729-3212",
             "sameAs": [
               "https://github.com/RyanYarali",
-              "https://www.linkedin.com/in/ryan-yarali/"
+              "https://www.linkedin.com/in/ryan-yarali/",
+              "https://ryanyarali.com"
             ],
             "knowsAbout": [
               "Full-stack web development",
@@ -296,7 +300,7 @@
                   "@id": "https://portfolio.ryanyarali.com/projects.html#vancobab",
                   "name": "Vancobab",
                   "url": "https://vancobab.ca",
-                  "description": "Five-page website for Vancobab, a Persian kebab food truck in Vancouver: a Persian visual identity, launch signups while the truck gets ready, and a vanilla JavaScript order builder ready for opening day.",
+                  "description": "Website for Vancobab, a Persian kebab food truck in Vancouver: a Persian visual identity, paid online ordering through Square, live opening status and a phone menu.",
                   "image": "https://portfolio.ryanyarali.com/assets/vb-cover.jpg",
                   "creator": {
                     "@id": "https://portfolio.ryanyarali.com/#ryan"
@@ -379,40 +383,25 @@
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
 
-    <!-- First-visit intro. Decorative: the page underneath is complete and
-         reachable the whole time, and any input skips it. -->
-    <div class="intro" id="intro" aria-hidden="true">
-      <div class="intro-log" id="intro-log"></div>
-      <p class="intro-hint">Click or press any key to skip</p>
-    </div>
-
     <!-- Navigation -->
-    <nav class="navbar">
-      <div class="nav-container">
-        <a href="#hero" class="logo" aria-label="Ryan Yarali, Computer Systems Technology, home">
-          <span class="logo-name">Ryan Yarali</span>
-        </a>
-
-        <ul class="nav-links" id="nav-links">
-          <li class="nav-home-item"><a href="index.html" class="nav-link" aria-current="page">Home</a></li>
-          <li><a href="projects.html" class="nav-link">Projects</a></li>
-          <li><a href="about.html" class="nav-link">About</a></li>
-          <li><a href="#contact" class="nav-link">Contact</a></li>
-          <li class="nav-studio-item"><a href="https://ryanyarali.com" class="nav-link nav-studio">For businesses</a></li>
-          <li class="nav-vega-item"><button type="button" class="nav-link nav-vega" data-ask><i class="v-small" data-vega></i>Ask Vega</button></li>
-        </ul>
-
-        <div class="nav-actions">
+    <header class="bar">
+      <div class="bar-in">
+        <a href="#hero" class="bar-name">Ryan Yarali</a>
+        <div class="bar-end">
           <button type="button" id="theme-toggle" class="theme-switch">
             <svg class="theme-switch-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.4"></circle><path d="M12 1.6v2.2M12 20.2v2.2M4 4l1.6 1.6M18.4 18.4l1.6 1.6M1.6 12h2.2M20.2 12h2.2M4 20l1.6-1.6M18.4 5.6l1.6-1.6"></path></svg>
             <svg class="theme-switch-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
           </button>
-          <a href="Ryan-Yarali-Resume.pdf" class="nav-resume" download data-magnetic>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><polyline points="7 10 12 15 17 10"></polyline><path d="M5 21h14"></path></svg>
-            Résumé
-          </a>
+          <a href="Ryan-Yarali-Resume.pdf" class="bar-resume" download>Résumé</a>
         </div>
       </div>
+    </header>
+    <nav class="tabs" id="tabs" aria-label="Pages">
+      <a href="index.html" class="tab tab-home" aria-current="page">Home</a>
+      <a href="projects.html" class="tab">Projects</a>
+      <a href="about.html" class="tab">About</a>
+      <a href="#contact" class="tab">Contact</a>
+      <a href="https://ryanyarali.com" class="tab tab-biz">For businesses</a>
     </nav>
 
     <main id="main">
@@ -423,6 +412,10 @@
         <div class="hero-globe" id="hero-globe" aria-hidden="true">
           <div class="hero-globe-poster"></div>
         </div>
+        <script>
+          // The ring that turns while the globe downloads (hero.js takes it away).
+          if (!(navigator.connection && navigator.connection.saveData)) document.getElementById("hero-globe").classList.add("is-loading");
+        </script>
         <div class="container">
           <div class="hero-content">
             <div class="hero-top hero-reveal">
@@ -456,119 +449,37 @@
 
       <!-- Projects Section -->
       <section class="section projects" id="projects">
-        <!-- Pinned horizontal gallery on wide screens with motion allowed
-             (story.js adds html.work-pinned); everywhere else it is a native
-             swipe carousel, and every card is plain HTML either way. -->
-        <div class="work" id="work">
-          <div class="work-pin">
-            <div class="container work-head">
-              <div class="section-heading reveal">
-                <p class="eyebrow">Selected work</p>
-                <h2>What I've shipped</h2>
-                <p class="section-intro work-note">
-                  Client sites that are live right now.
-                </p>
-              </div>
-              <p class="work-count" aria-hidden="true">
-                <span class="work-count-now">01</span> / 03
-              </p>
-            </div>
-            <div class="work-viewport">
-              <ol class="work-track" aria-label="Projects">
-              <li class="work-card" id="work-termeh">
-                <a class="work-media" href="projects/termeh.html" data-vt="termeh" aria-label="Read the Termeh Cafe case study">
-                  <img src="assets/te-cover.jpg" alt="Termeh website on a laptop and a phone: the English home page reads Persian breakfast, slow-cooked ash and saffron tea, and the phone shows the same page in Farsi" loading="lazy" decoding="async" width="1400" height="788" />
-                </a>
-                <div class="work-body">
-                  <p class="work-meta">
-                    <span>Client · 2026</span>
-                    <span class="project-status" data-status="live">Live</span>
-                  </p>
-                  <h3 class="work-title">Termeh Cafe</h3>
-                  <div class="work-copy">
-                    <p>
-                      A bilingual English and Farsi restaurant site where guests pick a real table on the floor map and staff confirm it from Telegram.
-                    </p>
-                  </div>
-                  <div class="project-accordion-links">
-                    <a class="project-accordion-link" href="projects/termeh.html">
-                      Case study
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                    </a>
-                    <a class="project-accordion-link" href="https://termehbc.ca" target="_blank" rel="noopener noreferrer">
-                      Visit site
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                    </a>
-                  </div>
-                </div>
-              </li>
-              <li class="work-card" id="work-nooklook">
-                <a class="work-media" href="projects/nooklook.html" data-vt="nooklook" aria-label="Read the Nooklook Studio case study">
-                  <img src="assets/nl-cover.jpg" alt="Nooklook Studio website on a laptop and a phone: a dark panel reading Warm, unhurried portraits beside a maternity photograph by a lake" loading="lazy" decoding="async" width="1400" height="788" />
-                </a>
-                <div class="work-body">
-                  <p class="work-meta">
-                    <span>Client · 2026</span>
-                    <span class="project-status" data-status="live">Live</span>
-                  </p>
-                  <h3 class="work-title">Nooklook Studio</h3>
-                  <div class="work-copy">
-                    <p>
-                      The full web presence for a Coquitlam portrait studio: priced service lines, a booking pipeline, a filterable gallery, and local SEO.
-                    </p>
-                  </div>
-                  <div class="project-accordion-links">
-                    <a class="project-accordion-link" href="projects/nooklook.html">
-                      Case study
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                    </a>
-                    <a class="project-accordion-link" href="https://nooklook.ca" target="_blank" rel="noopener noreferrer">
-                      Visit site
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                    </a>
-                  </div>
-                </div>
-              </li>
-              <li class="work-card" id="work-doorlook">
-                <a class="work-media" href="projects/doorlook.html" data-vt="doorlook" aria-label="Read the Doorlook case study">
-                  <img src="assets/dl-cover.jpg" alt="Doorlook website on a laptop and a phone: a twilight photo of a house with lit garage doors behind the headline Make every listing worth a second look" loading="lazy" decoding="async" width="1400" height="788" />
-                </a>
-                <div class="work-body">
-                  <p class="work-meta">
-                    <span>Client · 2026</span>
-                    <span class="project-status" data-status="live">Live</span>
-                  </p>
-                  <h3 class="work-title">Doorlook</h3>
-                  <div class="work-copy">
-                    <p>
-                      Real estate photography for realtors: a portfolio filtered by room, prices by property size, and five-step online booking.
-                    </p>
-                  </div>
-                  <div class="project-accordion-links">
-                    <a class="project-accordion-link" href="projects/doorlook.html">
-                      Case study
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                    </a>
-                    <a class="project-accordion-link" href="https://doorlook.ca" target="_blank" rel="noopener noreferrer">
-                      Visit site
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                    </a>
-                  </div>
-                </div>
-              </li>
-
-              </ol>
-            </div>
-            <div class="container">
-              <div class="work-progress" aria-hidden="true"><span></span></div>
-              <div class="work-links">
-                <a class="work-all" href="projects.html">
-                  All seven projects
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                </a>
-              </div>
-            </div>
+        <div class="container">
+          <div class="section-heading pj-head reveal">
+            <h2>What I've shipped</h2>
+            <a class="more" href="projects.html">All seven projects</a>
           </div>
+          <ol class="pj-grid">
+            <li class="pj is-big" id="termeh">
+              <a class="pj-link" href="projects/termeh.html">
+                <span class="pj-shot" data-vt="termeh"><img src="assets/te-cover.jpg" alt="Termeh website on a laptop and a phone: the English home page reads Persian breakfast, slow-cooked ash and saffron tea, and the phone shows the same page in Farsi" loading="lazy" decoding="async" width="1400" height="788" /></span>
+                <h3 class="pj-name">Termeh Cafe</h3>
+              </a>
+              <p class="pj-text">A restaurant site in English and Farsi. Guests pick a real table on the floor map, and staff confirm it from Telegram.</p>
+              <a class="pj-visit" href="https://termehbc.ca" target="_blank" rel="noopener noreferrer">termehbc.ca<span class="visually-hidden"> (opens the live site)</span></a>
+            </li>
+            <li class="pj" id="nooklook">
+              <a class="pj-link" href="projects/nooklook.html">
+                <span class="pj-shot" data-vt="nooklook"><img src="assets/nl-cover.jpg" alt="Nooklook Studio website on a laptop and a phone: a dark panel reading Warm, unhurried portraits beside a maternity photograph by a lake" loading="lazy" decoding="async" width="1400" height="788" /></span>
+                <h3 class="pj-name">Nooklook Studio</h3>
+              </a>
+              <p class="pj-text">A portrait studio’s whole web presence: priced sessions, booking, a gallery you can filter, and local SEO.</p>
+              <a class="pj-visit" href="https://nooklook.ca" target="_blank" rel="noopener noreferrer">nooklook.ca<span class="visually-hidden"> (opens the live site)</span></a>
+            </li>
+            <li class="pj" id="doorlook">
+              <a class="pj-link" href="projects/doorlook.html">
+                <span class="pj-shot" data-vt="doorlook"><img src="assets/dl-cover.jpg" alt="Doorlook website on a laptop and a phone: a twilight photo of a house with lit garage doors behind the headline Make every listing worth a second look" loading="lazy" decoding="async" width="1400" height="788" /></span>
+                <h3 class="pj-name">Doorlook</h3>
+              </a>
+              <p class="pj-text">Real estate photography. Realtors browse by room, see prices by property size and book in five steps.</p>
+              <a class="pj-visit" href="https://doorlook.ca" target="_blank" rel="noopener noreferrer">doorlook.ca<span class="visually-hidden"> (opens the live site)</span></a>
+            </li>
+          </ol>
         </div>
       </section>
 
@@ -684,7 +595,7 @@
                   name="email"
                   required
                   maxlength="200"
-                  placeholder="your.email@example.com"
+                  placeholder="you@example.com"
                   autocomplete="email"
                   autocorrect="off"
                   autocapitalize="off"
@@ -702,7 +613,7 @@
                   name="message"
                   required
                   maxlength="5000"
-                  rows="6"
+                  rows="4"
                   placeholder="Your message..."
                   aria-describedby="message-error"
                 ></textarea>
@@ -771,28 +682,27 @@
     </footer>
 
     <!-- Scripts -->
-    <script src="assets/js/theme.js?v=20261224"></script>
-    <script src="assets/js/hit.js?v=20261224" defer></script>
-    <script src="assets/js/form.js?v=20261224"></script>
-    <script src="assets/js/main.js?v=20261224"></script>
-    <script src="assets/js/flair.js?v=20261224"></script>
+    <script src="assets/js/theme.js?v=20261230"></script>
+    <script src="assets/js/hit.js?v=20261230" defer></script>
+    <script src="assets/js/form.js?v=20261230"></script>
+    <script src="assets/js/main.js?v=20261230"></script>
+    <script src="assets/js/flair.js?v=20261230"></script>
     <!-- Straight after flair.js (its one dependency), so the name appears
          without waiting for the scroll choreography to load. -->
-    <script src="assets/js/hero.js?v=20261224"></script>
-    <script src="assets/js/interactive.js?v=20261224"></script>
-    <script src="assets/js/cursor.js?v=20261224"></script>
-    <script src="assets/js/story.js?v=20261224"></script>
+    <script src="assets/js/hero.js?v=20261230"></script>
+    <script src="assets/js/interactive.js?v=20261230"></script>
+    <script src="assets/js/cursor.js?v=20261230"></script>
+    <script src="assets/js/story.js?v=20261230"></script>
     <!-- A joke for friends: only a link carrying ?s= or ?n=<name> loads this
          (assets/js/trace.js). Every other visit never downloads it. -->
     <script>
       if (/[?&][sn]=[^&]/.test(location.search)) {
         var traceJs = document.createElement("script");
-        traceJs.src = "assets/js/trace.js?v=20261224";
-        if (document.documentElement.classList.contains("intro-pending")) traceJs.dataset.first = "1";
+        traceJs.src = "assets/js/trace.js?v=20261230";
         document.body.appendChild(traceJs);
       }
     </script>
     <button type="button" class="vega-go" data-ask><i data-vega></i><span>Ask Vega</span></button>
-    <script type="module" src="assets/js/ask.js?v=20261224"></script>
+    <script type="module" src="assets/js/ask.js?v=20261230"></script>
   </body>
 </html>
