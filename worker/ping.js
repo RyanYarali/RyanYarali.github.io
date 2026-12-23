@@ -143,7 +143,7 @@ export async function chat(request, env, ctx, url) {
   const day = bcDay(new Date());
   const vid = await visitorId(env, request, day);
   const used = await env.DB.prepare(
-    "SELECT COUNT(*) AS today, COALESCE(SUM(vid = ?), 0) AS mine FROM events WHERE kind = 'chat' AND day = ?",
+    "SELECT COUNT(*) AS today, COALESCE(SUM(vid = ?), 0) AS mine FROM events WHERE kind = 'chat' AND site = 'portfolio' AND day = ?",
   )
     .bind(vid, day)
     .first();
