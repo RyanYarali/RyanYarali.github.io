@@ -1,14 +1,14 @@
-# ryanyarali.com
+# portfolio.ryanyarali.com
 
 Personal portfolio site for Ryan Yarali, a Computer Systems Technology student
 at BCIT. Built with plain HTML, CSS, and JavaScript. No framework, no build
 step, no dependencies to install. The one library, three.js for the hero
 globe, is vendored in `assets/vendor/`.
 
-Live at [ryanyarali.com](https://ryanyarali.com), served by Cloudflare Workers
+Live at [portfolio.ryanyarali.com](https://portfolio.ryanyarali.com), served by Cloudflare Workers
 (free plan) from this repository: the files are the site, and one small Worker
-in `worker/` handles the contact form and passes the client previews
-(`/taha-portfolio/` and the other GitHub project pages) through to GitHub.
+in `worker/` handles the contact form, the page counts and the Telegram bot.
+The main domain, ryanyarali.com, is the business site (repo `studio-site`).
 
 ## Running locally
 
@@ -89,7 +89,7 @@ are `og:type` `article` with published and modified times), and a JSON-LD
 `@graph`. Nodes share stable `@id`s across pages so search engines and AI
 answer engines merge them into one entity:
 
-- `https://ryanyarali.com/#ryan`: the `Person` (full on the home page, a stub
+- `https://portfolio.ryanyarali.com/#ryan`: the `Person` (full on the home page, a stub
   elsewhere), with `alumniOf` and a dated `affiliation` role pointing at
   `#bcit`, the `CollegeOrUniversity` node
 - `#site`: the `WebSite`; `/#page`: the home `ProfilePage`
@@ -240,7 +240,7 @@ place and `interactive.js` draws a figure seeded by that key.
 ## Contact form
 
 Websites for businesses (services, prices, quotes, the old website checker)
-moved to the separate business site, **studio.ryanyarali.com** (its own repo,
+moved to the separate business site, **ryanyarali.com** (its own repo,
 `studio-site`). This site is the portfolio only. The worker sends the old
 addresses there: `/services`, `/services.html`, `/check`, `/check.html`, and
 the client credit tags' `/?ref=<client>` (the ref comes along). The nav's
@@ -309,7 +309,7 @@ end of `bold.css`.
 - **What he knows:** only `FACTS` in `worker/ping.js`: Ryan, his skills and
   his projects, written out by hand, so **when a project or the About page
   changes, change `FACTS` too**. Website and price questions go to
-  studio.ryanyarali.com; he quotes no prices.
+  ryanyarali.com; he quotes no prices.
 - **Limits** (`LIMITS`): 20 questions a visitor a day and 150 a day in all,
   counted as `chat` rows in the `events` table (no text is stored). Past
   either, or if the model fails, he gives a fixed line with the phone number.

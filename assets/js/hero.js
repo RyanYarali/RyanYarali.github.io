@@ -112,7 +112,7 @@
       '<span class="dir">→</span> SYN',
       '<span class="dir">←</span> SYN, ACK',
       '<span class="dir">→</span> ACK',
-      '<span class="ok">✓ connected to ryanyarali.com' + (ms ? " in " + ms + " ms" : "") + "</span>",
+      '<span class="ok">✓ connected to portfolio.ryanyarali.com' + (ms ? " in " + ms + " ms" : "") + "</span>",
     ];
     var timers = [];
     var finished = false;

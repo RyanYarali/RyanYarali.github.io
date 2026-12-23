@@ -43,7 +43,7 @@ export function frame(inner) {
   return `<!doctype html><html><body style="margin:0;padding:24px 12px;background:#fafafa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0a0a0b">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border:1px solid #e8e8ea;border-radius:14px;border-top:4px solid #2450f5">
-<tr><td style="padding:28px 28px 8px;font:500 11px/1 'IBM Plex Mono',Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#66666e">PING &middot; ryanyarali.com</td></tr>
+<tr><td style="padding:28px 28px 8px;font:500 11px/1 'IBM Plex Mono',Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#66666e">PING &middot; portfolio.ryanyarali.com</td></tr>
 <tr><td style="padding:8px 28px 28px;font-size:16px;line-height:1.6">${inner}</td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -67,7 +67,7 @@ ${est ? row("Estimate", esc(est + (m.ref ? `, after ${REFERRAL.percent}% referra
 ${row("Received", esc(bcTime(now)))}
 </table>
 <div style="white-space:pre-wrap;padding:16px;background:#f3f3f4;border-radius:10px;font-size:15px">${esc(m.message)}</div>
-<p style="margin:20px 0 0"><a href="mailto:${esc(m.email)}?subject=${encodeURIComponent("Re: your message on ryanyarali.com")}" style="display:inline-block;padding:11px 22px;background:#2450f5;color:#ffffff;border-radius:999px;text-decoration:none;font-weight:600">Reply to ${esc(firstName(m.name))}</a></p>`);
+<p style="margin:20px 0 0"><a href="mailto:${esc(m.email)}?subject=${encodeURIComponent("Re: your message on portfolio.ryanyarali.com")}" style="display:inline-block;padding:11px 22px;background:#2450f5;color:#ffffff;border-radius:999px;text-decoration:none;font-weight:600">Reply to ${esc(firstName(m.name))}</a></p>`);
   const text = [
     `${m.name} <${m.email}>`,
     `About: ${about}`,
@@ -97,18 +97,18 @@ export function senderMail(m) {
     lines.push(`I'll read through what you need and send you a custom quote. It's free, and you're under no obligation.`);
   } else if (m.topic === "hiring") {
     lines.push(
-      `Thanks for thinking of me for a role. My projects and résumé are at <a href="https://ryanyarali.com/" style="color:#2450f5">ryanyarali.com</a> if you'd like them while you wait.`,
+      `Thanks for thinking of me for a role. My projects and résumé are at <a href="https://portfolio.ryanyarali.com/" style="color:#2450f5">portfolio.ryanyarali.com</a> if you'd like them while you wait.`,
     );
   }
   lines.push(`If it's urgent, just reply to this email.`);
 
   const html = frame(`<h1 style="margin:0 0 16px;font-size:24px;line-height:1.2;letter-spacing:-.02em">Got it, ${esc(name)}!</h1>
 ${lines.map((l) => `<p style="margin:0 0 14px">${l}</p>`).join("\n")}
-<p style="margin:22px 0 0">Ryan Yarali<br><span style="color:#66666e;font-size:14px">Full-stack developer &middot; Coquitlam, BC &middot; <a href="https://ryanyarali.com/" style="color:#2450f5">ryanyarali.com</a></span></p>`);
+<p style="margin:22px 0 0">Ryan Yarali<br><span style="color:#66666e;font-size:14px">Full-stack developer &middot; Coquitlam, BC &middot; <a href="https://portfolio.ryanyarali.com/" style="color:#2450f5">portfolio.ryanyarali.com</a></span></p>`);
   const text = [
     `Got it, ${name}!`,
     ...lines.map((l) => l.replace(/<[^>]+>/g, "")),
-    "Ryan Yarali\nFull-stack developer · Coquitlam, BC · ryanyarali.com",
+    "Ryan Yarali\nFull-stack developer · Coquitlam, BC · portfolio.ryanyarali.com",
   ].join("\n\n");
   return { subject: `Thanks, ${name}. I got your message`, html, text };
 }

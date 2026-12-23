@@ -209,7 +209,7 @@
   });
   if (refInput) {
     refInput.addEventListener("input", renderEstimate);
-    // A friend's link (ryanyarali.com/?friend=Jane-Doe) fills in who sent
+    // A friend's link (portfolio.ryanyarali.com/?friend=Jane-Doe) fills in who sent
     // them. (?ref= belongs to the credit tags on client sites.)
     const fromLink = new URLSearchParams(location.search).get("friend");
     if (fromLink && !refInput.value) refInput.value = fromLink.replace(/[-_+]+/g, " ").trim().slice(0, 100);
@@ -257,7 +257,7 @@
     const out = document.getElementById("refer-out");
     const btn = referForm.querySelector("button");
     const slug = () => nameIn.value.trim().replace(/\s+/g, "-").slice(0, 60);
-    const link = () => `https://ryanyarali.com/?friend=${encodeURIComponent(slug())}#pricing`;
+    const link = () => `https://portfolio.ryanyarali.com/?friend=${encodeURIComponent(slug())}#pricing`;
     nameIn.addEventListener("input", () => {
       out.querySelector("span").textContent = slug() || "your-name";
     });

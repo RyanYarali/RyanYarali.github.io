@@ -10,7 +10,6 @@ export const CLIENT_SITES = {
   doorlook: "Doorlook",
   vancobab: "Vanco Bab",
   termeh: "Termeh",
-  "taha-portfolio": "Taha's portfolio",
   preview: "a client demo",
 };
 

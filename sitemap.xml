@@ -2,113 +2,113 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://ryanyarali.com/</loc>
+    <loc>https://portfolio.ryanyarali.com/</loc>
     <lastmod>2026-10-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://ryanyarali.com/assets/ryan-yarali.jpg</image:loc>
+      <image:loc>https://portfolio.ryanyarali.com/assets/ryan-yarali.jpg</image:loc>
     </image:image>
   </url>
 
   <url>
-    <loc>https://ryanyarali.com/about.html</loc>
+    <loc>https://portfolio.ryanyarali.com/about.html</loc>
     <lastmod>2026-11-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://ryanyarali.com/assets/ryan-yarali.jpg</image:loc>
+      <image:loc>https://portfolio.ryanyarali.com/assets/ryan-yarali.jpg</image:loc>
     </image:image>
   </url>
 
   <url>
-    <loc>https://ryanyarali.com/projects.html</loc>
+    <loc>https://portfolio.ryanyarali.com/projects.html</loc>
     <lastmod>2026-10-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://ryanyarali.com/projects/termeh.html</loc>
+    <loc>https://portfolio.ryanyarali.com/projects/termeh.html</loc>
     <lastmod>2026-11-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>
-      <image:loc>https://ryanyarali.com/assets/te-cover.jpg</image:loc>
+      <image:loc>https://portfolio.ryanyarali.com/assets/te-cover.jpg</image:loc>
     </image:image>
   </url>
 
   <url>
-    <loc>https://ryanyarali.com/projects/doorlook.html</loc>
+    <loc>https://portfolio.ryanyarali.com/projects/doorlook.html</loc>
     <lastmod>2026-11-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>
-      <image:loc>https://ryanyarali.com/assets/dl-cover.jpg</image:loc>
+      <image:loc>https://portfolio.ryanyarali.com/assets/dl-cover.jpg</image:loc>
     </image:image>
   </url>
 
   <url>
-    <loc>https://ryanyarali.com/projects/nooklook.html</loc>
+    <loc>https://portfolio.ryanyarali.com/projects/nooklook.html</loc>
     <lastmod>2026-10-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>
-      <image:loc>https://ryanyarali.com/assets/nl-cover.jpg</image:loc>
+      <image:loc>https://portfolio.ryanyarali.com/assets/nl-cover.jpg</image:loc>
     </image:image>
   </url>
 
   <url>
-    <loc>https://ryanyarali.com/projects/vancobab.html</loc>
+    <loc>https://portfolio.ryanyarali.com/projects/vancobab.html</loc>
     <lastmod>2026-10-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>
-      <image:loc>https://ryanyarali.com/assets/vb-cover.jpg</image:loc>
+      <image:loc>https://portfolio.ryanyarali.com/assets/vb-cover.jpg</image:loc>
     </image:image>
   </url>
 
   <url>
-    <loc>https://ryanyarali.com/projects/taskmate.html</loc>
+    <loc>https://portfolio.ryanyarali.com/projects/taskmate.html</loc>
     <lastmod>2026-10-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>
-      <image:loc>https://ryanyarali.com/assets/tm-cover.jpg</image:loc>
+      <image:loc>https://portfolio.ryanyarali.com/assets/tm-cover.jpg</image:loc>
     </image:image>
   </url>
 
   <url>
-    <loc>https://ryanyarali.com/projects/foodroutes.html</loc>
+    <loc>https://portfolio.ryanyarali.com/projects/foodroutes.html</loc>
     <lastmod>2026-10-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>
-      <image:loc>https://ryanyarali.com/assets/fr-cover.jpg</image:loc>
+      <image:loc>https://portfolio.ryanyarali.com/assets/fr-cover.jpg</image:loc>
     </image:image>
   </url>
 
   <url>
-    <loc>https://ryanyarali.com/projects/hackertycoon.html</loc>
+    <loc>https://portfolio.ryanyarali.com/projects/hackertycoon.html</loc>
     <lastmod>2026-10-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>
-      <image:loc>https://ryanyarali.com/assets/ht-cover.jpg</image:loc>
+      <image:loc>https://portfolio.ryanyarali.com/assets/ht-cover.jpg</image:loc>
     </image:image>
   </url>
 
   <url>
-    <loc>https://ryanyarali.com/projects/this-site.html</loc>
+    <loc>https://portfolio.ryanyarali.com/projects/this-site.html</loc>
     <lastmod>2026-10-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
-      <image:loc>https://ryanyarali.com/assets/site-cover.jpg</image:loc>
+      <image:loc>https://portfolio.ryanyarali.com/assets/site-cover.jpg</image:loc>
     </image:image>
   </url>
   <url>
-    <loc>https://ryanyarali.com/privacy.html</loc>
+    <loc>https://portfolio.ryanyarali.com/privacy.html</loc>
     <lastmod>2026-10-21</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>

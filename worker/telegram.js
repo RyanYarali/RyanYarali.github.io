@@ -229,7 +229,7 @@ async function probe(host) {
     const res = await fetch(`https://${host}/`, {
       method: "GET",
       redirect: "follow",
-      headers: { "User-Agent": "ryanyarali-uptime/1.0 (+https://ryanyarali.com)" },
+      headers: { "User-Agent": "ryanyarali-uptime/1.0 (+https://portfolio.ryanyarali.com)" },
       signal: AbortSignal.timeout(25000),
     });
     if (res.body) await res.body.cancel().catch(() => {});
@@ -455,10 +455,10 @@ export function replyMail(m, text) {
     .map((p) => `<p style="margin:0 0 14px">${esc(p).replace(/\n/g, "<br>")}</p>`)
     .join("\n");
   return {
-    subject: "Re: your message on ryanyarali.com",
+    subject: "Re: your message on portfolio.ryanyarali.com",
     html: frame(`${paras}
-<p style="margin:22px 0 0">Ryan Yarali<br><span style="color:#66666e;font-size:14px">Full-stack developer &middot; Coquitlam, BC &middot; <a href="https://ryanyarali.com/" style="color:#2450f5">ryanyarali.com</a></span></p>`),
-    text: `${text}\n\nRyan Yarali\nFull-stack developer · Coquitlam, BC · ryanyarali.com`,
+<p style="margin:22px 0 0">Ryan Yarali<br><span style="color:#66666e;font-size:14px">Full-stack developer &middot; Coquitlam, BC &middot; <a href="https://portfolio.ryanyarali.com/" style="color:#2450f5">portfolio.ryanyarali.com</a></span></p>`),
+    text: `${text}\n\nRyan Yarali\nFull-stack developer · Coquitlam, BC · portfolio.ryanyarali.com`,
   };
 }
 
@@ -592,7 +592,7 @@ export async function setup(env, url) {
     allowed_updates: ["message", "callback_query"],
   });
   await menu(env);
-  if (hook && env.TELEGRAM_CHAT_ID) await say(env, "👋 Ping here. I'm connected to ryanyarali.com.\n\n" + HELP);
+  if (hook && env.TELEGRAM_CHAT_ID) await say(env, "👋 Ping here. I'm connected to portfolio.ryanyarali.com.\n\n" + HELP);
   return new Response(hook ? "Webhook set. Check Telegram." : "Telegram refused: check TELEGRAM_BOT_TOKEN.", { status: hook ? 200 : 500 });
 }
 
@@ -664,7 +664,7 @@ export async function tidy(env) {
 }
 
 // ==================== Leads from the business site ====================
-// studio.ryanyarali.com's quote form (repo studio-site) calls this through a
+// ryanyarali.com's quote form (repo studio-site) calls this through a
 // service binding (the Leads entrypoint in worker/index.js), so its requests
 // reach Ryan's Telegram without that site holding the bot token.
 export async function alertStudioLead(env, q) {

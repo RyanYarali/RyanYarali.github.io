@@ -101,48 +101,29 @@ function fakeEnv(files) {
   };
 }
 
-async function withGitHub(pages, fn) {
-  const real = globalThis.fetch;
-  globalThis.fetch = async (url, init) => {
-    const path = new URL(url).pathname;
-    if (path === "/taha-portfolio") return new Response(null, { status: 301, headers: { Location: "https://ryanyarali.github.io/taha-portfolio/" } });
-    return pages[path] ? new Response(pages[path]) : new Response("gh 404", { status: 404 });
-  };
-  try {
-    await fn();
-  } finally {
-    globalThis.fetch = real;
-  }
-}
-
-test("folders get their index.html; previews come from GitHub; the rest is the 404 page", async () => {
+test("folders get their index.html; the rest is the 404 page", async () => {
   const env = fakeEnv({ "/index.html": "home", "/404.html": "lost" });
-  await withGitHub({ "/taha-portfolio/": "taha" }, async () => {
-    const get = (p) => worker.fetch(new Request("https://ryanyarali.com" + p), env, {});
-    let r = await get("/");
-    assert.equal(await r.text(), "home");
-    r = await get("/taha-portfolio/");
-    assert.equal(await r.text(), "taha");
-    r = await get("/taha-portfolio");
-    assert.equal(r.status, 301);
-    assert.equal(r.headers.get("Location"), "https://ryanyarali.com/taha-portfolio/");
-    r = await get("/nothing-here");
-    assert.equal(r.status, 404);
-    assert.equal(await r.text(), "lost");
-  });
+  const get = (p) => worker.fetch(new Request("https://portfolio.ryanyarali.com" + p), env, {});
+  let r = await get("/");
+  assert.equal(await r.text(), "home");
+  for (const path of ["/nothing-here", "/nothing-here/"]) {
+    r = await get(path);
+    assert.equal(r.status, 404, path);
+    assert.equal(await r.text(), "lost", path);
+  }
 });
 
 test("a credit-tag click lands on the business site, ref and all", async () => {
-  const r = await worker.fetch(new Request("https://ryanyarali.com/?ref=nooklook"), fakeEnv({ "/index.html": "home" }), {});
+  const r = await worker.fetch(new Request("https://portfolio.ryanyarali.com/?ref=nooklook"), fakeEnv({ "/index.html": "home" }), {});
   assert.equal(r.status, 302);
-  assert.equal(r.headers.get("Location"), "https://studio.ryanyarali.com/?ref=nooklook");
+  assert.equal(r.headers.get("Location"), "https://ryanyarali.com/?ref=nooklook");
 });
 
 test("the old services and checker addresses move to the business site", async () => {
   for (const path of ["/services", "/services/", "/services.html", "/check", "/check.html"]) {
-    const r = await worker.fetch(new Request("https://ryanyarali.com" + path), fakeEnv({}), {});
+    const r = await worker.fetch(new Request("https://portfolio.ryanyarali.com" + path), fakeEnv({}), {});
     assert.equal(r.status, 301, path);
-    assert.equal(r.headers.get("Location"), "https://studio.ryanyarali.com/", path);
+    assert.equal(r.headers.get("Location"), "https://ryanyarali.com/", path);
   }
 });
 

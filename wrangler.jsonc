@@ -28,8 +28,7 @@
   // Both addresses are this Worker; www redirects to the bare domain
   // (worker/index.js).
   "routes": [
-    { "pattern": "ryanyarali.com", "custom_domain": true },
-    { "pattern": "www.ryanyarali.com", "custom_domain": true }
+    { "pattern": "portfolio.ryanyarali.com", "custom_domain": true }
   ],
   "d1_databases": [
     {
