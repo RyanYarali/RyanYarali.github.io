@@ -3,7 +3,7 @@
 //   POST /api/contact   the contact form: check, save to D1, text Ryan on
 //                       Telegram (email if that fails), thank the sender
 //   POST /api/hit       page-view and event beacons from assets/js/hit.js
-//   POST /api/ping      a visitor's question for Ping (worker/ping.js)
+//   POST /api/ping      a visitor's question for Vega (worker/ping.js)
 //   GET  /api/trace     the joke link for friends (worker/trace.js): the
 //                       visitor's own address details, sent back to them
 //   POST /api/trace/done  and one bot message to Ryan when it has run

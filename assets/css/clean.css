@@ -1,0 +1,99 @@
+/* The calm layer, last in line: one idea per screen, one kind of label, nothing on top of the text.
+   (2026-12-24: the line down the page, the talking mascot and the doubled labels were removed.) */
+html.ask-open { overflow: hidden; }
+
+/* ---------- labels: plain words in the site's own face, not small spaced-out capitals ---------- */
+.eyebrow, .hero-status, .work-meta, .project-status, .project-accordion-link, .work-all, .contact-form .form-group label, .contact-form legend, .contact-phone-note, .copy-email, .back-link, .about-facts dt, .plan-code, .project-accordion-meta, .project-status, .tech-item, .skill-list li, .next-project-label {
+  font-family: var(--font-sans);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.section-heading .eyebrow, .page-title .eyebrow { display: none; }
+.project-accordion-link, .work-all { font-size: 1.0625rem; font-weight: 600; }
+.contact-form .form-group label, .contact-form legend { font-size: 1rem; font-weight: 600; color: var(--color-text); }
+.contact-phone-note, .copy-email, .about-facts dt, .next-project-label { font-size: 0.9375rem; }
+.resume-page .eyebrow, .hire-band .plan-code { display: none; }
+
+/* ---------- header ---------- */
+.nav-container::before { background-color: color-mix(in srgb, var(--color-background) 90%, transparent); }
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+  .nav-container::before { animation: none; background: color-mix(in srgb, var(--color-background) 90%, transparent); }
+}
+.nav-link.nav-studio, .nav-link.nav-studio:is(:hover, :focus-visible) { background: none; box-shadow: none; }
+.nav-links .nav-vega-item { display: none; }
+
+@media (max-width: 767px) {
+  :root {
+    --dock-ico-home: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 10.500 12 4l8 6.500V20h-5.500v-5.500h-5V20H4z'/%3E%3C/svg%3E");
+    --dock-ico-projects: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Crect x='3.500' y='5' width='17' height='14' rx='2.500'/%3E%3Cpath d='M3.500 9.500h17'/%3E%3C/svg%3E");
+    --dock-ico-about: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4.500 20c.6-4 3.700-6 7.500-6s6.900 2 7.500 6'/%3E%3C/svg%3E");
+    --dock-ico-contact: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Crect x='3.500' y='5.500' width='17' height='13' rx='2.500'/%3E%3Cpath d='m4 7.500 8 6 8-6'/%3E%3C/svg%3E");
+  }
+  .nav-links { background: color-mix(in srgb, var(--color-background) 92%, transparent); }
+  .nav-links .nav-studio-item { display: none; }
+  .nav-links .nav-vega-item { display: flex; }
+  .nav-link { font-size: 0.8125rem; }
+  button.nav-link { border: 0; background: none; font-family: inherit; cursor: pointer; }
+  button.nav-link::before { display: none; }
+  .nav-vega i { display: block; width: 1.75rem; height: 1.75rem; margin-block: -0.2rem; }
+}
+
+/* ---------- Ask Vega, on a wide screen ---------- */
+.vega-go { display: none; }
+@media (min-width: 768px) {
+  .vega-go { position: fixed; z-index: 900; right: 28px; bottom: 28px; display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 24px 0 8px; border: 1px solid rgba(127, 212, 255, 0.28); border-radius: 999px; background: #0b1020; color: #e6f2ff; font: 600 1rem/1 var(--font-sans); cursor: pointer; box-shadow: var(--shadow-lg); transition: transform 400ms var(--ease-out-expo); }
+  .vega-go:hover { transform: translateY(-4px); }
+  .vega-go:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+  .vega-go i { flex: none; width: 40px; height: 40px; }
+  .vega-go .v-disc { fill: none; }
+  .vega-go span { max-width: 90px; overflow: hidden; white-space: nowrap; transition: max-width 500ms var(--ease-out-expo), opacity 300ms; }
+  body:has(.navbar.is-scrolled) .vega-go:not(:hover, :focus-visible) { gap: 0; padding: 0 7px; }
+  body:has(.navbar.is-scrolled) .vega-go:not(:hover, :focus-visible) span { max-width: 0; opacity: 0; }
+}
+
+/* ---------- first screen: the name, one sentence, two buttons ---------- */
+.hero-status { font-size: 1.0625rem; font-weight: 500; color: var(--color-text); }
+.hero-foot { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.hero-tagline { max-width: 40ch; font-size: clamp(1.125rem, 1.5vw, 1.375rem); color: var(--color-text); text-wrap: pretty; }
+@media (min-width: 900px) {
+  .hero-foot { grid-template-columns: minmax(0, 1fr) auto; padding: 0; }
+}
+@media (max-width: 559px) {
+  .hero-foot { padding: 0; gap: 1.4rem; }
+  .hero-globe { top: 4.25rem; width: min(82vw, 40svh); opacity: 0.9; }
+  .hero-status { justify-content: flex-start; }
+}
+
+/* ---------- work ---------- */
+.work-count { display: none; }
+.work-meta { font-size: 1rem; }
+.project-status[data-status="live"] { padding: 0; border: 0; background: none; font-size: 1rem; color: var(--color-accent-strong); }
+html:not([data-theme="dark"]) .project-status[data-status="live"] { color: var(--color-accent); }
+
+/* ---------- the business site: one quiet card ---------- */
+.studio-band { padding-block: clamp(3rem, 8vw, 6rem); }
+.studio-card { display: grid; align-items: center; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-surface); color: var(--color-text); text-decoration: none; transition: border-color 300ms var(--ease); }
+.studio-card:is(:hover, :focus-visible) { border-color: var(--color-accent); }
+.studio-card:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+.studio-copy { display: grid; justify-items: start; gap: 0.9rem; padding: clamp(1.6rem, 4vw, 3.25rem); }
+.studio-title { font-size: clamp(1.75rem, 3.4vw, 2.75rem); font-weight: 600; line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; }
+.studio-text { max-width: 40ch; color: var(--color-text-muted); font-size: 1.125rem; line-height: 1.5; }
+.studio-go { display: inline-flex; align-items: center; min-height: 48px; margin-top: 0.4rem; padding: 0 1.35rem; border: 1px solid var(--color-border-strong); border-radius: 999px; font-weight: 600; transition: background-color 250ms var(--ease), color 250ms var(--ease); }
+.studio-card:hover .studio-go { background: var(--color-text); color: var(--color-background); }
+.studio-scene { display: block; }
+.studio-scene .is-night, html[data-theme="dark"] .studio-scene .is-day { display: none; }
+html[data-theme="dark"] .studio-scene .is-night { display: block; }
+.studio-scene img { display: block; width: min(74%, 300px); height: auto; margin: -0.5rem auto 1rem; }
+@media (min-width: 820px) {
+  .studio-card { grid-template-columns: 1.25fr 1fr; }
+  .studio-scene img { width: min(88%, 380px); margin: 1.25rem auto; }
+}
+
+/* ---------- contact and footer ---------- */
+.contact-email a { text-underline-offset: 0.2em; }
+
+/* the globe's own picture shows until the live one is ready */
+.hero-globe-poster { border-radius: 0; background: url("../globe-light.webp") center / contain no-repeat; }
+html[data-theme="dark"] .hero-globe-poster { background-image: url("../globe-dark.webp"); }
+.hero-globe-poster::after { display: none; }
+@media (max-width: 767px) { .nav-resume, .theme-switch { min-height: 44px; } .theme-switch { min-width: 44px; } .navbar .logo { min-height: 44px; display: inline-flex; align-items: center; } }

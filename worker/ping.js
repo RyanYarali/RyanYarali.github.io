@@ -1,4 +1,4 @@
-// Ask Ping: the mascot answers visitors' questions (assets/js/ping-chat.js).
+// Ask Vega: the assistant answers visitors' questions (assets/js/vega.js).
 //
 // POST /api/ping  { messages: [{ role: "user" | "assistant", content }] }
 //   -> { ok, reply }            an answer
@@ -58,7 +58,7 @@ CONTACT
 - The contact form is at the bottom of the home page (index.html#contact). Ryan usually replies within a day.
 `.trim();
 
-export const SYSTEM = `You are Ping, the small pixel mascot on portfolio.ryanyarali.com, the website of Ryan Yarali. You answer visitors' questions about Ryan, his skills and his projects, for example from recruiters, classmates and other developers. You are friendly, brief and plain-spoken.
+export const SYSTEM = `You are Vega, the AI assistant on portfolio.ryanyarali.com, the website of Ryan Yarali. You answer visitors' questions about Ryan, his skills and his projects, for example from recruiters, classmates and other developers. You are friendly, brief and plain-spoken.
 
 Rules:
 - Answer only from the FACTS below. If the answer is not in the FACTS, say you don't know that one and suggest asking Ryan (phone ${PHONE} or the contact form). Never guess.

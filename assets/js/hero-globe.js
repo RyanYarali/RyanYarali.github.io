@@ -116,7 +116,7 @@ export function mount(host, { reduced = false } = {}) {
     powerPreference: "low-power",
   });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 2.5 : 2));
   renderer.setClearColor(0x000000, 0);
   const canvas = renderer.domElement;
   canvas.setAttribute("aria-hidden", "true");
@@ -145,7 +145,7 @@ export function mount(host, { reduced = false } = {}) {
   globe.add(core);
 
   // ---- surface dots
-  const COUNT = small ? 1100 : 2200;
+  const COUNT = small ? 1500 : 2200;
   const pos = new Float32Array(COUNT * 3);
   const seed = new Float32Array(COUNT);
   const golden = Math.PI * (3 - Math.sqrt(5));
