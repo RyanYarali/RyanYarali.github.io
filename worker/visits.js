@@ -1,4 +1,6 @@
-// Page views, counted for the Telegram bot. assets/js/hit.js sends one
+// Page views on both of Ryan's sites (this portfolio, and the business site
+// ryanyarali.com, whose worker passes its beacons on), counted for the
+// Telegram bot. assets/js/hit.js sends one
 // beacon per page, a second with the time spent and how far down the visitor
 // got when the page is left, and one for each thing worth knowing about (a
 // résumé download, a link followed off the site, the contact form started).
@@ -27,7 +29,14 @@ const SOCIAL = {
   "lnkd.in": "LinkedIn",
   "github.com": "GitHub",
   "instagram.com": "Instagram",
+  "l.instagram.com": "Instagram",
   "facebook.com": "Facebook",
+  "l.facebook.com": "Facebook",
+  "lm.facebook.com": "Facebook",
+  "m.facebook.com": "Facebook",
+  "youtube.com": "YouTube",
+  "tiktok.com": "TikTok",
+  "web.whatsapp.com": "WhatsApp",
   "t.co": "X",
   "x.com": "X",
   "reddit.com": "Reddit",
@@ -50,10 +59,18 @@ export const isBot = (ua) => !ua || BOT.test(ua);
 // a school. Internet providers, phone carriers, clouds, VPNs and relays are
 // everyone and no one, so they are left out.
 const COMMON_NETWORK =
-  /telus|shaw|rogers|\bbell\b|\bbce\b|videotron|cogeco|freedom|eastlink|sasktel|teksavvy|novus|comcast|verizon|at&t|at ?and ?t|t-mobile|charter|spectrum|\bcox\b|centurylink|lumen|frontier|sprint|vodafone|orange|telekom|telecom|telefonica|virgin|\bsky\b|\bbt\b|starlink|spacex|mobile|wireless|cellular|broadband|cable|communication|internet|network|\bisp\b|\bdsl\b|fib(er|re)|hosting|datacenter|data center|cloud|google|amazon|microsoft|apple|akamai|fastly|digitalocean|\bovh\b|hetzner|linode|oracle|\bvpn\b|proxy|m247|datacamp|relay|irancell|\bmci\b|mokhaberat|\btci\b|rightel|shatel|pars online/i;
+  /telus|shaw|rogers|\bbell\b|\bbce\b|videotron|cogeco|freedom|eastlink|sasktel|teksavvy|novus|comcast|verizon|at&t|at ?and ?t|t-mobile|charter|spectrum|\bcox\b|centurylink|lumen|frontier|sprint|vodafone|orange|telekom|telecom|telefonica|virgin|\bsky\b|\bbt\b|starlink|spacex|mobile|wireless|cellular|broadband|cable|communication|internet|network|\bisp\b|\bdsl\b|fib(er|re)|hosting|datacenter|data center|cloud|google|amazon|microsoft|apple|akamai|fastly|digitalocean|\bovh\b|hetzner|linode|oracle|\bvpn\b|proxy|m247|datacamp|relay|irancell|\bmci\b|mokhaberat|\btci\b|rightel|shatel|pars online|proton|hostroyale|zscaler/i;
 export const company = (org) => (org && !COMMON_NETWORK.test(org) ? String(org) : null);
 
-export const EVENTS = { resume: "résumé download", out: "link out", form: "form started" };
+// Networks that only have servers on them: whatever comes from there is a
+// robot, however much its browser name looks like a person's. Not here:
+// Cloudflare, Akamai and Fastly (iPhones on Private Relay use them) and VPNs.
+const SERVERS = /amazon|\baws\b|microsoft|google(?! fiber)|digitalocean|\bovh\b|hetzner|linode|oracle|alibaba|tencent|huawei cloud|contabo|scaleway|vultr|choopa|leaseweb|facebook|meta platforms|dataprovider|censys|palo alto|threatoff/i;
+
+export const EVENTS = { resume: "résumé download", out: "link out", form: "form started", build: "price builder used" };
+
+// Ryan's own sites, by the address their pages are on.
+export const OWN = { "portfolio.ryanyarali.com": "portfolio", "ryanyarali.com": "business" };
 
 const clip = (v, n) => String(v || "").replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, n);
 
@@ -61,9 +78,17 @@ const clip = (v, n) => String(v || "").replace(/[\u0000-\u001f\u007f]+/g, " ").t
 // social, utm, site, internal or direct.
 export function sourceOf({ query = "", referrer = "" }, selfHost) {
   const q = new URLSearchParams(query);
-  if (q.get("ref")) return "credit:" + clip(q.get("ref"), 40).toLowerCase();
+  if (q.get("ref")) {
+    const ref = clip(q.get("ref"), 40).toLowerCase().replace(/^www\./, "").replace(/[^\w.-]/g, "");
+    return "credit:" + (CLIENT_HOSTS[ref] || ref);
+  }
   if (q.get("friend")) return "friend:" + clip(q.get("friend").replace(/[-_+]+/g, " "), 60);
-  if (q.get("utm_source")) return "utm:" + clip(q.get("utm_source"), 40).toLowerCase();
+  if (q.get("utm_source")) {
+    const utm = clip(q.get("utm_source"), 40).toLowerCase();
+    if (AI[utm]) return "ai:" + AI[utm];
+    if (utm === "ig" || SOCIAL[utm + ".com"]) return "social:" + (SOCIAL[utm + ".com"] || "Instagram");
+    return "utm:" + utm;
+  }
   let host = "";
   try {
     host = new URL(referrer).hostname.replace(/^www\./, "");
@@ -72,6 +97,7 @@ export function sourceOf({ query = "", referrer = "" }, selfHost) {
   }
   if (!host) return "direct";
   if (host === selfHost.replace(/^www\./, "")) return "internal";
+  if (OWN[host]) return "own:" + OWN[host];
   if (CLIENT_HOSTS[host]) return "credit:" + CLIENT_HOSTS[host];
   if (AI[host]) return "ai:" + AI[host];
   if (SOCIAL[host]) return "social:" + SOCIAL[host];
@@ -87,6 +113,8 @@ export function sourceLabel(source) {
   switch (kind) {
     case "credit":
       return `credit tag on ${CLIENT_SITES[detail] || detail}`;
+    case "own":
+      return detail === "business" ? "your business site" : "your portfolio";
     case "friend":
       return `friend link from ${detail}`;
     case "ai":
@@ -98,8 +126,6 @@ export function sourceLabel(source) {
       return `campaign: ${detail}`;
     case "site":
       return detail;
-    case "internal":
-      return "this site";
     default:
       return "direct / typed in";
   }
@@ -125,7 +151,7 @@ export async function visitorId(env, request, day) {
 // POST /api/hit. Returns what happened, so the caller can raise a live
 // alert: { kind: "view", ...visit }, { kind: "time", vid } or
 // { kind: "event", vid, event, detail, path }. Null when nothing counted.
-export async function recordHit(env, request, url) {
+export async function recordHit(env, request, url, site = "portfolio") {
   const ua = request.headers.get("User-Agent") || "";
   if (isBot(ua)) return null;
   const raw = await request.text();
@@ -166,17 +192,19 @@ export async function recordHit(env, request, url) {
       .bind(vid, event, page.path, detail)
       .first();
     if (dup && dup.n) return null;
-    await env.DB.prepare("INSERT INTO events (day, vid, kind, detail, path) VALUES (?, ?, ?, ?, ?)").bind(day, vid, event, detail, page.path).run();
-    return { kind: "event", vid, event, detail, path: page.path };
+    await env.DB.prepare("INSERT INTO events (day, vid, kind, detail, path, site) VALUES (?, ?, ?, ?, ?, ?)").bind(day, vid, event, detail, page.path, site).run();
+    return { kind: "event", vid, event, detail, path: page.path, site };
   }
 
   const cf = request.cf || {};
+  if (SERVERS.test(cf.asOrganization || "")) return null;
   const visit = {
     id,
     day,
     vid,
-    path: clip(body.path, 200) || "/",
-    source: sourceOf({ query: clip(body.q, 300), referrer: clip(body.r, 300) }, url.hostname),
+    site,
+    path: cleanPath(clip(body.path, 200), site),
+    source: sourceOf({ query: clip(body.q, 300), referrer: clip(body.r, 300) }, site === "business" ? "ryanyarali.com" : url.hostname),
     country: clip(cf.country, 2) || null,
     city: clip(cf.city, 60) || null,
     device: /Mobi|Android|iPhone|iPad/i.test(ua) ? "phone" : "computer",
@@ -185,23 +213,23 @@ export async function recordHit(env, request, url) {
   // A page reached from another page of this site keeps the source the
   // visitor arrived with.
   if (visit.source === "internal") {
-    const first = await env.DB.prepare("SELECT source FROM visits WHERE vid = ? AND source != 'internal' ORDER BY created_at LIMIT 1")
-      .bind(vid)
+    const first = await env.DB.prepare("SELECT source FROM visits WHERE vid = ? AND site = ? AND source != 'internal' ORDER BY created_at LIMIT 1")
+      .bind(vid, site)
       .first();
-    if (first) visit.source = first.source;
+    visit.source = first ? first.source : "direct";
   }
   const seen = await env.DB.prepare("SELECT COUNT(*) AS n FROM visits WHERE vid = ?").bind(vid).first();
   await env.DB.prepare(
-    "INSERT OR IGNORE INTO visits (id, day, vid, path, source, country, city, device, org) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    "INSERT OR IGNORE INTO visits (id, day, vid, path, source, country, city, device, org, site) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
   )
-    .bind(visit.id, visit.day, visit.vid, visit.path, visit.source, visit.country, visit.city, visit.device, visit.org)
+    .bind(visit.id, visit.day, visit.vid, visit.path, visit.source, visit.country, visit.city, visit.device, visit.org, visit.site)
     .run();
   return { kind: "view", ...visit, firstToday: !seen || seen.n === 0 };
 }
 
 const PAGE_NAMES = {
   "/": "Home",
-  "/index.html": "Home",
+  "/services.html": "Services (moved)",
   "/projects.html": "Projects",
   "/about.html": "About",
   "/privacy.html": "Privacy",
@@ -215,26 +243,48 @@ const PAGE_NAMES = {
   "/projects/hackertycoon.html": "Hacker Tycoon",
   "/projects/this-site.html": "How this site is built",
 };
-export const pageName = (path) => PAGE_NAMES[path] || path;
+const BUSINESS_PAGES = {
+  "/": "Home",
+  "/services": "Services",
+  "/prices": "Prices",
+  "/work": "My work",
+  "/work/termeh": "Termeh story",
+  "/work/vancobab": "Vancobab story",
+  "/work/doorlook": "Doorlook story",
+  "/work/nooklook": "Nooklook story",
+  "/contact": "Get a quote",
+  "/privacy": "Privacy",
+  "/terms": "Terms",
+};
+export const pageName = (path, site = "portfolio") => (site === "business" ? BUSINESS_PAGES : PAGE_NAMES)[path] || path;
+
+// The business site answers with and without .html; one name for each page.
+function cleanPath(path, site) {
+  if (site !== "business") return path === "/index.html" ? "/" : path || "/";
+  return path.replace(/\/index\.html$/, "/").replace(/\.html$/, "").replace(/(.)\/$/, "$1") || "/";
+}
 
 export const place = (v) => [v.city, v.country].filter(Boolean).join(", ") || "somewhere";
 
 // What one visitor did today: where they came from, the pages, the time.
 export async function journey(env, vid) {
   if (!vid) return null;
-  const { results } = await env.DB.prepare("SELECT path, source, seconds, city, country, device, org FROM visits WHERE vid = ? ORDER BY created_at")
+  const { results } = await env.DB.prepare("SELECT site, path, source, seconds, city, country, device, org FROM visits WHERE vid = ? ORDER BY created_at")
     .bind(vid)
     .all();
   if (!results.length) return null;
   const pages = [];
+  const both = new Set(results.map((r) => r.site)).size > 1;
   for (const r of results) {
-    const name = pageName(r.path);
+    const name = (both && r.site === "portfolio" ? "Portfolio: " : "") + pageName(r.path, r.site);
     if (pages[pages.length - 1] !== name) pages.push(name);
   }
   const seconds = results.reduce((n, r) => n + (r.seconds || 0), 0);
   const did = await env.DB.prepare("SELECT kind, detail FROM events WHERE vid = ? ORDER BY id").bind(vid).all();
   return {
     source: results[0].source,
+    site: results[0].site,
+    both,
     pages,
     distinct: new Set(pages).size,
     seconds,
@@ -248,83 +298,11 @@ export async function journey(env, vid) {
 
 export const minutes = (s) => (s < 60 ? `${s}s` : `${Math.round(s / 60)} min`);
 
-// Numbers for /stats and the morning summary, for the days from..to.
-export async function stats(env, from, to) {
-  const one = (sql, ...args) => env.DB.prepare(sql).bind(...args).first();
-  const all = async (sql, ...args) => (await env.DB.prepare(sql).bind(...args).all()).results;
-  const totals = await one(
-    "SELECT COUNT(DISTINCT vid) AS visitors, COUNT(*) AS views, COALESCE(SUM(seconds), 0) AS seconds FROM visits WHERE day BETWEEN ? AND ?",
-    from,
-    to,
-  );
-  const leads = await one(
-    "SELECT COUNT(*) AS n FROM messages WHERE date(created_at, '-7 hours') BETWEEN ? AND ?",
-    from,
-    to,
-  );
-  const pages = await all(
-    "SELECT path, COUNT(*) AS n FROM visits WHERE day BETWEEN ? AND ? GROUP BY path ORDER BY n DESC LIMIT 5",
-    from,
-    to,
-  );
-  // Sources count visitors, by where each one first came from.
-  const sources = await all(
-    `SELECT source, COUNT(*) AS n FROM (
-       SELECT vid, source FROM visits v WHERE day BETWEEN ? AND ? AND created_at = (SELECT MIN(created_at) FROM visits WHERE vid = v.vid)
-     ) GROUP BY source ORDER BY n DESC LIMIT 8`,
-    from,
-    to,
-  );
-  const places = await all(
-    "SELECT city, country, COUNT(DISTINCT vid) AS n FROM visits WHERE day BETWEEN ? AND ? GROUP BY city, country ORDER BY n DESC LIMIT 4",
-    from,
-    to,
-  );
-  const phones = await one(
-    "SELECT COUNT(DISTINCT vid) AS n FROM visits WHERE day BETWEEN ? AND ? AND device = 'phone'",
-    from,
-    to,
-  );
-  const did = await all("SELECT kind, COUNT(DISTINCT vid) AS n FROM events WHERE day BETWEEN ? AND ? GROUP BY kind", from, to);
-  const count = (kind) => (did.find((r) => r.kind === kind) || { n: 0 }).n;
-  return { ...totals, leads: leads.n, pages, sources, places, phones: phones.n, resumes: count("resume"), forms: count("form") };
-}
-
-// The long view for /top: pages with how they were read, sources, and
-// where people went when they left.
-export async function top(env, from, to) {
-  const all = async (sql, ...args) => (await env.DB.prepare(sql).bind(...args).all()).results;
-  const pages = await all(
-    `SELECT path, COUNT(*) AS n, ROUND(AVG(seconds)) AS seconds, ROUND(AVG(depth)) AS depth
-     FROM visits WHERE day BETWEEN ? AND ? GROUP BY path ORDER BY n DESC LIMIT 8`,
-    from,
-    to,
-  );
-  const sources = await all(
-    `SELECT source, COUNT(*) AS n FROM (
-       SELECT vid, source FROM visits v WHERE day BETWEEN ? AND ? AND created_at = (SELECT MIN(created_at) FROM visits WHERE vid = v.vid)
-     ) GROUP BY source ORDER BY n DESC LIMIT 8`,
-    from,
-    to,
-  );
-  const out = await all(
-    "SELECT detail, COUNT(DISTINCT vid) AS n FROM events WHERE kind = 'out' AND day BETWEEN ? AND ? GROUP BY detail ORDER BY n DESC LIMIT 8",
-    from,
-    to,
-  );
-  const networks = await all(
-    "SELECT org, COUNT(DISTINCT vid) AS n FROM visits WHERE org IS NOT NULL AND day BETWEEN ? AND ? GROUP BY org ORDER BY n DESC LIMIT 6",
-    from,
-    to,
-  );
-  return { pages, sources, out, networks };
-}
-
 // Visitors seen in the last five minutes, with the page they're on.
 export async function now(env) {
   const { results } = await env.DB.prepare(
-    `SELECT vid, path, source, city, country, device, org FROM visits v
-     WHERE created_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-5 minutes')
+    `SELECT vid, site, path, source, city, country, device, org FROM visits v
+     WHERE created_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-5 minutes') AND site != 'bot'
        AND created_at = (SELECT MAX(created_at) FROM visits WHERE vid = v.vid)
      ORDER BY created_at DESC LIMIT 10`,
   ).all();

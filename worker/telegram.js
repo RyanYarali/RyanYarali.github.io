@@ -1,20 +1,20 @@
-// Ryan's Telegram bot. It texts him every message from the contact form
-// (with where the sender came from and what they looked at), lets him reply
-// to a lead by email straight from Telegram, tracks each lead's status,
-// pings him live when someone arrives from a credit tag, a friend's link or
-// an AI answer, downloads the résumé or is plainly reading closely, and
-// answers /stats, /top, /now, /leads, /find, /refs, /sites and /alerts.
-// It also shows him every question a visitor asks Vega on the site.
-// Every morning at 9 it sends yesterday's numbers, nudges him about leads
-// that went quiet, and on Mondays compares the week with the one before.
-// Every five minutes it checks that his clients' sites are up.
+// Vega, Ryan's Telegram bot, for both of his sites: the portfolio and the
+// business site (ryanyarali.com). It
+//   - texts him every message and quote request, with where the sender came
+//     from and what they looked at, and tracks each one until won or lost
+//   - emails his answer when he replies to a lead
+//   - shows the numbers on a dashboard he taps through (dashboard.js)
+//   - pings him when something is worth knowing (he picks what in /alerts)
+//   - watches his clients' sites every five minutes
+//   - sums up every morning at 9, every Monday and every first of the month
 //
 // It only ever talks to TELEGRAM_CHAT_ID, and only accepts webhook calls
 // that carry TELEGRAM_WEBHOOK_SECRET.
 
 import { TOPICS, ADDONS, REFERRAL, money } from "./catalog.js";
 import { esc, frame, send, firstName } from "./mail.js";
-import { bcDay, journey, minutes, now, pageName, place, sourceLabel, stats, top } from "./visits.js";
+import { bcDay, journey, minutes, now, pageName, place, sourceLabel, visitorId } from "./visits.js";
+import { addDays, change, dashboard, fromWords, numbers, range, spark } from "./dashboard.js";
 
 export async function tg(env, method, payload) {
   if (!env.TELEGRAM_BOT_TOKEN) return null;
@@ -59,12 +59,20 @@ const STATUS = {
   lost: "❌ Not a fit",
 };
 
-function buttons(id, status) {
+function buttons(m) {
+  const { id, status } = m;
   const b = (text, data) => ({ text, callback_data: data });
-  const rows = [[b("✉️ Reply", `rp:${id}`), b(status === "call" ? "📞 Call booked ✓" : "📞 Call booked", `st:${id}:call`)]];
-  rows.push([b(status === "won" ? "✅ Won ✓" : "✅ Won", `st:${id}:won`), b(status === "lost" ? "❌ Not a fit ✓" : "❌ Not a fit", `st:${id}:lost`)]);
-  return { inline_keyboard: rows };
+  const first = [b(status === "call" ? "📞 Call booked ✓" : "📞 Call booked", `st:${id}:call`)];
+  // A phone-only quote request can't be answered by email.
+  if (m.email) first.unshift(b("✉️ Reply", `rp:${id}`));
+  else first.unshift(b(status === "replied" ? "💬 Answered ✓" : "💬 Answered", `st:${id}:replied`));
+  return { inline_keyboard: [first, [b(status === "won" ? "✅ Won ✓" : "✅ Won", `st:${id}:won`), b(status === "lost" ? "❌ Not a fit ✓" : "❌ Not a fit", `st:${id}:lost`)]] };
 }
+
+const about = (m) => (m.site === "business" ? [m.biz, m.need && m.need !== "Not sure yet" ? m.need : ""].filter(Boolean).join(", ") || "Quote request" : TOPICS[m.topic]?.label || m.topic);
+
+// What the person who sent a lead gets: the offer on ryanyarali.com/terms.
+const THANKS = "20% off their next project, once this client pays the deposit";
 
 // A friend's name, checked against past leads: is it someone who paid?
 async function referrer(env, ref) {
@@ -81,8 +89,11 @@ async function referrer(env, ref) {
 
 // The text of a lead's alert. `ctx` is what was known when it came in.
 export function leadText(m, ctx) {
-  const topic = TOPICS[m.topic].label;
-  const lines = [`📨 <b>New lead · ${esc(topic)}</b>`, `<b>${esc(m.name)}</b> · ${esc(m.email)}`];
+  const lines = [
+    m.site === "business" ? "📨 <b>New quote request</b> · 🏪 business site" : `📨 <b>New lead · ${esc(about(m))}</b> · 👤 portfolio`,
+    `<b>${esc(m.name)}</b> · ${esc(m.email || m.phone)}`,
+  ];
+  if (m.site === "business") lines.push(`🧾 ${esc(about(m))}`);
   if (m.estimate) {
     const addons = (m.addons || []).map((id) => ADDONS[id].label);
     lines.push(
@@ -92,7 +103,7 @@ export function leadText(m, ctx) {
   if (m.ref) {
     const r = ctx.referrer;
     const note = r && r.client ? "✓ a past client" : "not a client I know of yet";
-    lines.push(`🤝 Referred by <b>${esc(m.ref)}</b> (${note}${r && r.sent > 1 ? `, ${r.sent} referrals so far` : ""}). They owe $${REFERRAL.reward} once this is paid.`);
+    lines.push(`🤝 Referred by <b>${esc(m.ref)}</b> (${note}${r && r.sent > 1 ? `, ${r.sent} referrals so far` : ""}). ${esc(m.ref)} gets ${THANKS}.`);
   }
   if (ctx.journey) {
     const j = ctx.journey;
@@ -101,7 +112,7 @@ export function leadText(m, ctx) {
     if (j.org) lines.push(`🏢 Network: ${esc(j.org)}`);
     if (j.resume) lines.push("📄 Downloaded your résumé");
   }
-  lines.push("", `💬 ${esc(m.message.slice(0, 1500))}${m.message.length > 1500 ? "…" : ""}`, "", `Status: ${STATUS[m.status || "new"]}`);
+  lines.push("", m.message ? `💬 ${esc(m.message.slice(0, 1500))}${m.message.length > 1500 ? "…" : ""}` : "<i>(no message)</i>", "", `Status: ${STATUS[m.status || "new"]}`);
   return lines.join("\n");
 }
 
@@ -110,7 +121,7 @@ export async function alertLead(env, m, id) {
   if (!ready(env)) return false;
   const ctx = { journey: await journey(env, m.vid).catch(() => null), referrer: await referrer(env, m.ref).catch(() => null) };
   if (id != null) await env.DB.prepare("UPDATE messages SET context = ? WHERE id = ?").bind(JSON.stringify(ctx), id).run();
-  const sent = await say(env, leadText({ ...m, status: "new" }, ctx), id != null ? { reply_markup: buttons(id, "new") } : {});
+  const sent = await say(env, leadText({ ...m, status: "new" }, ctx), id != null ? { reply_markup: buttons({ ...m, id, status: "new" }) } : {});
   if (sent && id != null) await env.DB.prepare("INSERT OR REPLACE INTO tg_links (tg_message_id, message_id) VALUES (?, ?)").bind(sent.message_id, id).run();
   return Boolean(sent);
 }
@@ -121,7 +132,52 @@ async function loadLead(env, id) {
   return { ...r, addons: JSON.parse(r.addons || "[]"), estimate: r.estimate != null ? { total: r.estimate, monthly: r.monthly || 0 } : null, ctx: JSON.parse(r.context || "{}") };
 }
 
+async function showLead(env, id) {
+  const m = await loadLead(env, id);
+  if (!m) return say(env, "I can't find that lead any more.");
+  const sent = await say(env, leadText(m, m.ctx), { reply_markup: buttons(m) });
+  if (sent) await env.DB.prepare("INSERT OR REPLACE INTO tg_links (tg_message_id, message_id) VALUES (?, ?)").bind(sent.message_id, m.id).run();
+  return sent;
+}
+
+const ago = (iso) => {
+  const h = (Date.now() - Date.parse(iso)) / 36e5;
+  return h < 1 ? "just now" : h < 24 ? `${Math.floor(h)} h ago` : `${Math.floor(h / 24)} d ago`;
+};
+
+// A list of leads, with a button to open each.
+function leadList(env, title, rows, foot = "") {
+  return say(
+    env,
+    `${title}\n\n` + rows.map((r, i) => `${i + 1}. <b>${esc(r.name)}</b> · ${esc(about(r))}\n    ${STATUS[r.status] || r.status} · ${ago(r.created_at)}`).join("\n") + foot,
+    { reply_markup: { inline_keyboard: rows.reduce((k, r, i) => (i % 2 ? k[k.length - 1].push(btn(r, i)) : k.push([btn(r, i)]), k), []) } },
+  );
+}
+const btn = (r, i) => ({ text: `${i + 1}. ${r.name.slice(0, 18)}`, callback_data: `ld:${r.id}` });
+
 // ==================== Live alerts ====================
+
+// What Ryan can switch off in /alerts. Leads always come through.
+const ALERTS = {
+  visit: "🏷️ Visits from client sites, friends, AI",
+  hot: "🔥 Someone reading closely",
+  tap: "📞 Taps on phone or email",
+  resume: "📎 Résumé downloads",
+  vega: "✨ Questions to Vega",
+  sites: "🛰 Client site down or back",
+};
+async function mutedList(env) {
+  return (await setting(env, "muted", "")).split(",").filter(Boolean);
+}
+const wants = async (env, kind) => !(await mutedList(env)).includes(kind);
+async function alertsPanel(env) {
+  const off = await mutedList(env);
+  return {
+    text: "🔔 <b>What should I ping you about?</b>\nTap to switch. New leads always come through.",
+    reply_markup: { inline_keyboard: Object.entries(ALERTS).map(([k, name]) => [{ text: `${off.includes(k) ? "⬜" : "✅"} ${name}`, callback_data: `al:${k}` }]) },
+  };
+}
+const where = (v) => (v.site === "business" ? "business site" : "portfolio");
 
 // Someone arrived from a credit tag, a friend's link or an AI answer: worth
 // a ping, once per visitor a day, unless Ryan turned alerts off.
@@ -129,9 +185,9 @@ export async function alertVisit(env, v) {
   if (!ready(env) || !v || !v.firstToday) return;
   const kind = v.source.split(":")[0];
   if (!["credit", "friend", "ai"].includes(kind)) return;
-  if ((await setting(env, "alerts", "on")) !== "on") return;
+  if (!(await wants(env, "visit"))) return;
   const icon = { credit: "🏷️", friend: "🤝", ai: "🤖" }[kind];
-  await say(env, `${icon} Someone in ${esc(place(v))} just came from your ${esc(sourceLabel(v.source))} (${v.device}), on ${esc(pageName(v.path))}.`, {
+  await say(env, `${icon} Someone in ${esc(place(v))} just came from your ${esc(sourceLabel(v.source))} (${v.device}), on ${esc(pageName(v.path, v.site))}, ${where(v)}.`, {
     disable_notification: kind === "ai",
   });
 }
@@ -154,6 +210,14 @@ async function alertResume(env, vid) {
   await say(env, `📄 <b>Résumé downloaded</b> by someone in ${esc(j.where)}\n👀 ${trail(j)}`);
 }
 
+// A tap on the phone number or email address: they may be calling right now.
+async function alertTap(env, hit) {
+  if (!(await once(env, hit.vid, "tap-" + hit.detail))) return;
+  const j = await journey(env, hit.vid);
+  if (!j) return;
+  await say(env, `${hit.detail === "phone" ? "📞 <b>Someone just tapped your phone number</b>" : "✉️ <b>Someone just tapped your email address</b>"} (${where(hit)})\n📍 ${esc(j.where)}\n👀 ${trail(j)}`);
+}
+
 // Someone is reading closely: three different pages, or three minutes.
 async function alertHot(env, vid) {
   const j = await journey(env, vid);
@@ -166,9 +230,9 @@ async function alertHot(env, vid) {
 export async function alertHit(env, hit) {
   if (!ready(env) || !hit) return;
   if (hit.kind === "view") await alertVisit(env, hit);
-  if ((await setting(env, "alerts", "on")) !== "on") return;
-  if (hit.kind === "event" && hit.event === "resume") return alertResume(env, hit.vid);
-  if (hit.kind === "view" || hit.kind === "time") return alertHot(env, hit.vid);
+  if (hit.kind === "event" && hit.event === "resume" && (await wants(env, "resume"))) return alertResume(env, hit.vid);
+  if (hit.kind === "event" && hit.event === "out" && ["phone", "email"].includes(hit.detail) && (await wants(env, "tap"))) return alertTap(env, hit);
+  if ((hit.kind === "view" || hit.kind === "time") && (await wants(env, "hot"))) return alertHot(env, hit.vid);
 }
 
 // The joke link (assets/js/trace.js) ran to its end for a friend. This is
@@ -206,25 +270,39 @@ export async function alertTrace(env, t) {
 }
 
 // A question put to Vega on the site (worker/ping.js). This message is the
-// only place the words are kept, so Ryan sees what people ask and how Ping
+// only place the words are kept, so Ryan sees what people ask and how it
 // answered. A visitor's first question rings; the rest arrive quietly.
 export async function alertChat(env, c) {
-  if (!ready(env)) return;
+  if (!ready(env) || !(await wants(env, "vega"))) return;
   await say(
     env,
-    `💬 <b>Someone in ${esc(c.where)} asked Vega</b>\n“${esc(c.question)}”\n\n🤖 ${esc(c.answer || "(no answer: Vega was unavailable)")}`,
+    `✨ <b>Someone in ${esc(c.where)} asked Vega</b> · ${where(c)}\n“${esc(c.question)}”\n\n→ ${esc(c.answer || "(no answer: Vega was unavailable)")}`,
     { disable_notification: !c.first },
   );
 }
 
+// A question to Vega on the business site, passed on by its worker. Counted
+// here so it shows on the dashboard; the words are only in this message.
+export async function studioChat(env, c) {
+  const day = bcDay(new Date());
+  const vid = await visitorId(env, asRequest(c), day);
+  const before = await env.DB.prepare("SELECT COUNT(*) AS n FROM events WHERE vid = ? AND kind = 'chat' AND site = 'business'").bind(vid).first();
+  await env.DB.prepare("INSERT INTO events (day, vid, kind, path, site) VALUES (?, ?, 'chat', ?, 'business')").bind(day, vid, String(c.path || "/").slice(0, 120)).run();
+  return alertChat(env, { site: "business", first: before.n === 0, where: place(c), question: String(c.question || "").slice(0, 600), answer: String(c.answer || "").slice(0, 1200) });
+}
+// The two things a visitor's daily code is made from.
+const asRequest = (q) => ({ headers: new Headers({ "CF-Connecting-IP": String(q.ip || ""), "User-Agent": String(q.ua || "").replace(/[^\x20-\x7e]/g, "") }) });
+
 // ==================== Client sites ====================
 // Every five minutes: is each client's site answering? Two misses in a row
 // count as down (one slow answer is not an outage), and Ryan hears once
-// when a site goes down and once when it is back.
+// when a site goes down and once when it is back. Each day's checks, misses
+// and speed are kept for thirty days.
 
-export const SITES = ["termehbc.ca", "nooklook.ca", "doorlook.ca", "vancobab.ca"];
+export const SITES = ["ryanyarali.com", "termehbc.ca", "nooklook.ca", "doorlook.ca", "vancobab.ca"];
 
 async function probe(host) {
+  const began = Date.now();
   try {
     const res = await fetch(`https://${host}/`, {
       method: "GET",
@@ -233,9 +311,9 @@ async function probe(host) {
       signal: AbortSignal.timeout(25000),
     });
     if (res.body) await res.body.cancel().catch(() => {});
-    return res.status < 500 ? null : `HTTP ${res.status}`;
+    return { problem: res.status < 500 ? null : `HTTP ${res.status}`, ms: Date.now() - began };
   } catch (e) {
-    return e && e.name === "TimeoutError" ? "no answer in 25 seconds" : "couldn't connect";
+    return { problem: e && e.name === "TimeoutError" ? "no answer in 25 seconds" : "couldn't connect", ms: Date.now() - began };
   }
 }
 
@@ -245,20 +323,24 @@ export async function watch(env) {
   const state = JSON.parse(before || "{}");
   const results = await Promise.all(SITES.map(async (host) => [host, await probe(host)]));
   const at = new Date();
-  for (const [host, problem] of results) {
+  const today = bcDay(at), oldest = addDays(today, -29), tell = await wants(env, "sites");
+  for (const [host, { problem, ms }] of results) {
     const st = state[host] || { fails: 0, down: false };
+    st.days = Object.fromEntries(Object.entries(st.days || {}).filter(([d]) => d >= oldest));
+    const [n, bad, sum] = st.days[today] || [0, 0, 0];
+    st.days[today] = [n + 1, bad + (problem ? 1 : 0), sum + (problem ? 0 : ms)];
     if (problem) {
       st.fails += 1;
       st.why = problem;
       if (st.fails === 2 && !st.down) {
         st.down = true;
         st.since = at.toISOString();
-        await say(env, `🔴 <b>${esc(host)} is down</b> (${esc(problem)}). I'll tell you when it's back.`);
+        if (tell) await say(env, `🔴 <b>${esc(host)} is down</b> (${esc(problem)}). I'll tell you when it's back.`);
       }
     } else {
       if (st.down) {
         const mins = Math.max(1, Math.round((at - new Date(st.since)) / 60000));
-        await say(env, `🟢 <b>${esc(host)} is back up</b> after ${mins < 90 ? `${mins} min` : `${Math.round(mins / 60)} h`}.`);
+        if (tell) await say(env, `🟢 <b>${esc(host)} is back up</b> after ${mins < 90 ? `${mins} min` : `${Math.round(mins / 60)} h`}.`);
       }
       st.fails = 0;
       st.down = false;
@@ -273,45 +355,34 @@ export async function watch(env) {
 
 // ==================== Commands ====================
 
-const HELP = `<b>What I can do</b>
-/stats  visitors, pages, sources: today and the last 7 days
-/top 30  the long view: how each page is read, sources, where people click out (any number of days)
-/now  who's on the site right now
-/leads  leads still waiting on you
-/find name  search every lead by name, email or words
-/refs  who has sent you clients (and who you owe $${REFERRAL.reward})
-/sites  are your clients' sites up?
-/alerts  on or off: pings for résumé downloads, close readers, credit tags, friend links and AI answers
-/ignoreme  a link that stops counting your own visits
-/forget email  delete everything from that address (privacy requests)
+const HELP = `✨ <b>Vega</b>, for ryanyarali.com and your portfolio
 
-Reply to any lead (or press ✉️ Reply) and I'll email your answer from ryan@ryanyarali.com. You'll see it before it goes.`;
+<b>Numbers</b>
+/stats  the dashboard: tap to change the view, the site or the days
+/visitors  the latest visitors, page by page
+/now  who's on right now
+/stats 14 or /stats 2026-12-20  any stretch, any day
+Or just write it: <i>pages last week</i>, <i>portfolio sources this month</i>
 
-function addDays(day, n) {
-  const d = new Date(day + "T12:00:00Z");
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
+<b>Clients</b>
+/leads  everyone waiting on you
+/find name  search every lead
+/refs  who sent you people
+/sites  are your clients' sites up, and how fast?
 
-export function statsText(title, s) {
-  const lines = [`📊 <b>${title}</b>`, `${s.visitors} visitors · ${s.views} page views · ${s.leads} lead${s.leads === 1 ? "" : "s"}`];
-  if (s.visitors) {
-    lines.push(`📱 ${Math.round((s.phones / s.visitors) * 100)}% on phones · ${minutes(Math.round(s.seconds / s.visitors))} average visit`);
-    if (s.resumes || s.forms)
-      lines.push(
-        [
-          s.resumes ? `📄 ${s.resumes} résumé download${s.resumes === 1 ? "" : "s"}` : "",
-          s.forms ? `✍️ ${s.forms} started the form, ${Math.min(s.leads, s.forms)} sent it` : "",
-        ]
-          .filter(Boolean)
-          .join(" · "),
-      );
-    if (s.sources.length) lines.push("", "<b>Came from</b>", ...s.sources.map((r) => `${r.n} · ${esc(sourceLabel(r.source))}`));
-    if (s.pages.length) lines.push("", "<b>Top pages</b>", ...s.pages.map((r) => `${r.n} · ${esc(pageName(r.path))}`));
-    if (s.places.length) lines.push("", "<b>Where</b>", ...s.places.map((r) => `${r.n} · ${esc(place(r))}`));
-  }
-  return lines.join("\n");
-}
+<b>Settings</b>
+/alerts  what I ping you about
+/ignoreme  stop counting your own visits
+/forget email  delete someone's data
+
+<b>Reply to any lead</b> and I'll email your answer. You see it before it goes.
+Every morning at 9 you get yesterday's numbers, on Mondays the week, on the 1st the month.`;
+
+// The buttons that stay under the message box.
+const KEYS = { "📊 Stats": "/stats", "👣 Visitors": "/visitors", "🟢 Live": "/now", "📨 Leads": "/leads", "🛰 Sites": "/sites", "🔔 Alerts": "/alerts" };
+const KEYBOARD = { keyboard: [["📊 Stats", "👣 Visitors", "🟢 Live"], ["📨 Leads", "🛰 Sites", "🔔 Alerts"]].map((r) => r.map((text) => ({ text }))), resize_keyboard: true, is_persistent: true };
+
+const board = async (env, code) => { const d = await dashboard(env, code); return say(env, d.text, { reply_markup: d.reply_markup }); };
 
 async function command(env, text, url) {
   const [cmd, arg] = text.trim().split(/\s+/, 2);
@@ -320,86 +391,61 @@ async function command(env, text, url) {
     case "/start":
     case "/help":
       await menu(env);
-      return say(env, HELP);
-    case "/stats": {
-      const t = await stats(env, today, today);
-      const w = await stats(env, addDays(today, -6), today);
-      return say(env, statsText("Today", t) + "\n\n" + statsText("Last 7 days", w));
-    }
+      return say(env, HELP, { reply_markup: KEYBOARD });
+    case "/stats":
+      return board(env, `ov:a:${arg === "yesterday" ? "y" : arg || "t"}`);
+    case "/visitors":
+      return board(env, `vi:a:${arg || "7"}`);
+    case "/pages":
+      return board(env, `pg:a:${arg || "7"}`);
+    case "/sources":
+      return board(env, `so:a:${arg || "30"}`);
+    case "/top":
+      return board(env, `pg:a:${arg || "30"}`);
     case "/now": {
       const on = await now(env);
-      if (!on.length) return say(env, "🌙 Nobody on the site in the last 5 minutes.");
+      if (!on.length) return say(env, "🌙 Nobody on either site in the last 5 minutes.", { reply_markup: { inline_keyboard: [[{ text: "👣 Latest visitors", callback_data: "d:vi:a:7" }]] } });
       return say(
         env,
-        `🟢 <b>${on.length} on the site now</b>\n` +
-          on.map((v) => `• ${esc(pageName(v.path))} · ${esc(place(v))} · ${v.device} · ${esc(sourceLabel(v.source))}${v.org ? ` · 🏢 ${esc(v.org)}` : ""}`).join("\n"),
+        `🟢 <b>${on.length} on right now</b>\n` +
+          on.map((v) => `${v.site === "business" ? "🏪" : "👤"} ${esc(pageName(v.path, v.site))} · ${esc(place(v))} · ${v.device} · ${esc(sourceLabel(v.source))}${v.org ? ` · 🏢 ${esc(v.org)}` : ""}`).join("\n"),
       );
     }
     case "/leads": {
       const { results } = await env.DB.prepare(
-        "SELECT id, name, topic, status, created_at FROM messages WHERE status IN ('new', 'replied', 'call') ORDER BY id DESC LIMIT 10",
+        "SELECT id, name, site, biz, need, topic, status, created_at FROM messages WHERE status IN ('new', 'replied', 'call') ORDER BY status = 'new' DESC, id DESC LIMIT 12",
       ).all();
-      if (!results.length) return say(env, "🎉 No open leads.");
-      for (const r of results.slice(0, 5)) {
-        const m = await loadLead(env, r.id);
-        const sent = await say(env, leadText(m, m.ctx), { reply_markup: buttons(m.id, m.status) });
-        if (sent) await env.DB.prepare("INSERT OR REPLACE INTO tg_links (tg_message_id, message_id) VALUES (?, ?)").bind(sent.message_id, m.id).run();
-      }
-      return results.length > 5 ? say(env, `…and ${results.length - 5} more.`) : null;
-    }
-    case "/top": {
-      const days = Math.max(1, Math.min(396, parseInt(arg, 10) || 30));
-      const from = addDays(today, -(days - 1));
-      const t = await top(env, from, today);
-      const s = await stats(env, from, today);
-      const lines = [`🏆 <b>Last ${days} day${days === 1 ? "" : "s"}</b>`, `${s.visitors} visitors · ${s.views} page views · ${s.leads} lead${s.leads === 1 ? "" : "s"} · ${s.resumes} résumé download${s.resumes === 1 ? "" : "s"}`];
-      if (!t.pages.length) lines.push("", "Nothing counted yet.");
-      if (t.pages.length)
-        lines.push(
-          "",
-          "<b>Pages</b> (views · average time · how far down)",
-          ...t.pages.map((r) => `${r.n} · ${esc(pageName(r.path))}${r.seconds ? ` · ${minutes(r.seconds)}` : ""}${r.depth ? ` · ${r.depth}%` : ""}`),
-        );
-      if (t.sources.length) lines.push("", "<b>Came from</b>", ...t.sources.map((r) => `${r.n} · ${esc(sourceLabel(r.source))}`));
-      if (t.out.length) lines.push("", "<b>Clicked out to</b>", ...t.out.map((r) => `${r.n} · ${esc(r.detail)}`));
-      if (t.networks.length) lines.push("", "<b>Company and school networks</b>", ...t.networks.map((r) => `${r.n} · ${esc(r.org)}`));
-      if (s.forms) lines.push("", `✍️ ${s.forms} started the contact form, ${Math.min(s.leads, s.forms)} sent it`);
-      return say(env, lines.join("\n"));
+      const all = await env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(status = 'won'), 0) AS won, COALESCE(SUM(status = 'lost'), 0) AS lost FROM messages").first();
+      const foot = `\n\n<i>So far: ${all.n} lead${all.n === 1 ? "" : "s"}, ${all.won} won, ${all.lost} not a fit</i>`;
+      if (!results.length) return say(env, "🎉 No open leads." + foot);
+      return leadList(env, `📨 <b>${results.length} open</b>`, results, foot);
     }
     case "/find": {
       const q = text.trim().replace(/^\S+\s*/, "").slice(0, 80);
       if (q.length < 2) return say(env, "Usage: /find a name, an email or a few words");
       const like = `%${q.replace(/[%_]/g, " ")}%`;
       const { results } = await env.DB.prepare(
-        "SELECT id, name, email, topic, status, created_at FROM messages WHERE name LIKE ? OR email LIKE ? OR message LIKE ? ORDER BY id DESC LIMIT 8",
+        "SELECT id, name, site, biz, need, topic, status, created_at FROM messages WHERE name LIKE ? OR email LIKE ? OR phone LIKE ? OR biz LIKE ? OR message LIKE ? ORDER BY id DESC LIMIT 10",
       )
-        .bind(like, like, like)
+        .bind(like, like, like, like, like)
         .all();
       if (!results.length) return say(env, `Nothing found for “${esc(q)}”.`);
-      if (results.length === 1) {
-        const m = await loadLead(env, results[0].id);
-        const sent = await say(env, leadText(m, m.ctx), { reply_markup: buttons(m.id, m.status) });
-        if (sent) await env.DB.prepare("INSERT OR REPLACE INTO tg_links (tg_message_id, message_id) VALUES (?, ?)").bind(sent.message_id, m.id).run();
-        return sent;
-      }
-      return say(
-        env,
-        `🔎 <b>${results.length} lead${results.length === 1 ? "" : "s"} for “${esc(q)}”</b>\n` +
-          results
-            .map((r) => `• <b>${esc(r.name)}</b> · ${esc(r.email)}\n   ${esc(TOPICS[r.topic]?.label || r.topic)} · ${STATUS[r.status] || r.status} · ${esc(String(r.created_at).slice(0, 10))}`)
-            .join("\n") +
-          "\n\nSearch a full email address to open one.",
-      );
+      if (results.length === 1) return showLead(env, results[0].id);
+      return leadList(env, `🔎 <b>${results.length} leads for “${esc(q)}”</b>`, results);
     }
     case "/sites": {
       const state = JSON.parse((await setting(env, "watch", "{}")) || "{}");
       return say(
         env,
-        "🛰️ <b>Client sites</b> (checked every 5 minutes)\n" +
+        "🛰 <b>Sites</b>, checked every 5 minutes\n<i>last 30 days: time up, average answer</i>\n\n" +
           SITES.map((host) => {
             const st = state[host];
             if (!st) return `⚪ ${esc(host)} · not checked yet`;
-            return st.down ? `🔴 ${esc(host)} · down since ${esc(String(st.since).slice(11, 16))} UTC (${esc(st.why || "no answer")})` : `🟢 ${esc(host)}`;
+            const days = Object.values(st.days || {});
+            const n = days.reduce((a, d) => a + d[0], 0), bad = days.reduce((a, d) => a + d[1], 0), ms = days.reduce((a, d) => a + d[2], 0);
+            const up = n ? ` · ${bad ? Math.min(99.99, 100 - (bad / n) * 100).toFixed(2) : "100"}% up` : "";
+            const speed = n > bad ? ` · ${(ms / (n - bad) / 1000).toFixed(1)} s` : "";
+            return st.down ? `🔴 <b>${esc(host)}</b> · down since ${esc(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Vancouver", dateStyle: "medium", timeStyle: "short" }).format(new Date(st.since)))} (${esc(st.why || "no answer")})` : `🟢 <b>${esc(host)}</b>${up}${speed}`;
           }).join("\n"),
       );
     }
@@ -412,27 +458,27 @@ async function command(env, text, url) {
         "SELECT source, COUNT(DISTINCT vid) AS n FROM visits WHERE source LIKE 'friend:%' GROUP BY lower(source) ORDER BY n DESC LIMIT 15",
       ).all();
       const lines = ["🤝 <b>Referrals</b>"];
-      if (!results.length && !clicks.results.length) lines.push("None yet. Share the link maker on the pricing section.");
+      if (!results.length && !clicks.results.length) lines.push("None yet. Anyone who names a friend on the quote form shows up here.");
       for (const r of results)
-        lines.push(`• <b>${esc(r.ref)}</b>: ${r.leads} lead${r.leads === 1 ? "" : "s"}${r.won ? `, ${r.won} won → you owe $${r.won * REFERRAL.reward}` : ""}`);
+        lines.push(`• <b>${esc(r.ref)}</b>: ${r.leads} lead${r.leads === 1 ? "" : "s"}${r.won ? `, ${r.won} won → ${THANKS}` : ""}`);
       if (clicks.results.length)
         lines.push("", "<b>Friend-link visitors</b>", ...clicks.results.map((c) => `• ${esc(c.source.slice(7))}: ${c.n}`));
       return say(env, lines.join("\n"));
     }
     case "/alerts": {
-      const want = arg === "off" ? "off" : arg === "on" ? "on" : (await setting(env, "alerts", "on")) === "on" ? "off" : "on";
-      await setSetting(env, "alerts", want);
-      return say(env, want === "on" ? "🔔 Live alerts are on." : "🔕 Live alerts are off. /alerts to turn them back on.");
+      if (arg === "off" || arg === "on") await setSetting(env, "muted", arg === "off" ? Object.keys(ALERTS).join(",") : "");
+      const p = await alertsPanel(env);
+      return say(env, p.text, { reply_markup: p.reply_markup });
     }
     case "/forget": {
-      const email = String(arg || "").trim().toLowerCase();
-      if (!email.includes("@")) return say(env, "Usage: /forget someone@example.com");
-      const { results } = await env.DB.prepare("SELECT id FROM messages WHERE email = ?").bind(email).all();
+      const email = text.trim().replace(/^\S+\s*/, "").toLowerCase();
+      if (!email.includes("@") && email.replace(/\D/g, "").length < 7) return say(env, "Usage: /forget someone@example.com (or the phone number, as they wrote it)");
+      const { results } = await env.DB.prepare("SELECT id FROM messages WHERE email = ? OR phone = ?").bind(email, email).all();
       for (const r of results) {
         await env.DB.prepare("DELETE FROM tg_links WHERE message_id = ?").bind(r.id).run();
         await env.DB.prepare("DELETE FROM drafts WHERE message_id = ?").bind(r.id).run();
       }
-      await env.DB.prepare("DELETE FROM messages WHERE email = ?").bind(email).run();
+      await env.DB.prepare("DELETE FROM messages WHERE email = ? OR phone = ?").bind(email, email).run();
       return say(
         env,
         results.length
@@ -441,7 +487,7 @@ async function command(env, text, url) {
       );
     }
     case "/ignoreme":
-      return say(env, `Open this on each of your devices and your own visits stop counting:\n${url.origin}/?notrack=1`);
+      return say(env, "Open both on each of your devices, and your own visits stop counting:\nhttps://ryanyarali.com/?notrack=1\nhttps://portfolio.ryanyarali.com/?notrack=1");
     default:
       return say(env, "I don't know that one. /help");
   }
@@ -454,17 +500,21 @@ export function replyMail(m, text) {
     .split(/\n{2,}/)
     .map((p) => `<p style="margin:0 0 14px">${esc(p).replace(/\n/g, "<br>")}</p>`)
     .join("\n");
+  const biz = m.site === "business";
+  const site = biz ? "ryanyarali.com" : "portfolio.ryanyarali.com";
+  const role = biz ? "Websites for small businesses" : "Full-stack developer";
   return {
-    subject: "Re: your message on portfolio.ryanyarali.com",
+    subject: biz ? "Re: your quote request" : `Re: your message on ${site}`,
     html: frame(`${paras}
-<p style="margin:22px 0 0">Ryan Yarali<br><span style="color:#66666e;font-size:14px">Full-stack developer &middot; Coquitlam, BC &middot; <a href="https://portfolio.ryanyarali.com/" style="color:#2450f5">portfolio.ryanyarali.com</a></span></p>`),
-    text: `${text}\n\nRyan Yarali\nFull-stack developer · Coquitlam, BC · portfolio.ryanyarali.com`,
+<p style="margin:22px 0 0">Ryan Yarali<br><span style="color:#66666e;font-size:14px">${role} &middot; Coquitlam, BC &middot; <a href="https://${site}/" style="color:#2450f5">${site}</a></span></p>`, site),
+    text: `${text}\n\nRyan Yarali\n${role} · Coquitlam, BC · ${site}`,
   };
 }
 
 async function draftReply(env, leadId, text) {
   const m = await loadLead(env, leadId);
   if (!m) return say(env, "I can't find that lead any more.");
+  if (!m.email) return say(env, `${esc(m.name)} left a phone number, not an email: ${esc(m.phone)}`);
   const d = await env.DB.prepare("INSERT INTO drafts (message_id, text) VALUES (?, ?) RETURNING id").bind(leadId, text.slice(0, 4000)).first();
   return say(env, `✉️ <b>To ${esc(m.name)}</b> &lt;${esc(m.email)}&gt;\n\n${esc(text.slice(0, 3500))}`, {
     reply_markup: { inline_keyboard: [[{ text: "Send ✉️", callback_data: `sd:${d.id}` }, { text: "Cancel", callback_data: `cx:${d.id}` }]] },
@@ -481,15 +531,32 @@ async function setStatus(env, id, status, cq) {
       text: leadText(m, m.ctx),
       parse_mode: "HTML",
       disable_web_page_preview: true,
-      reply_markup: buttons(id, status),
+      reply_markup: buttons(m),
     });
   if (status === "won" && m.ref)
-    await say(env, `💸 Reminder: <b>${esc(m.ref)}</b> referred ${esc(m.name)}. You owe them $${REFERRAL.reward} off their next invoice once ${esc(firstName(m.name))} pays.`);
+    await say(env, `💸 Reminder: <b>${esc(m.ref)}</b> sent you ${esc(m.name)}. ${esc(m.ref)} gets ${THANKS}.`);
 }
 
 async function callback(env, cq) {
   const [kind, a, b] = String(cq.data || "").split(":");
   const answer = (text) => tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text });
+  if (kind === "d") {
+    await answer("");
+    const d = await dashboard(env, String(cq.data).slice(2));
+    return tg(env, "editMessageText", { chat_id: env.TELEGRAM_CHAT_ID, message_id: cq.message.message_id, text: d.text, parse_mode: "HTML", disable_web_page_preview: true, reply_markup: d.reply_markup });
+  }
+  if (kind === "ld") {
+    await answer("");
+    return showLead(env, Number(a));
+  }
+  if (kind === "al" && ALERTS[a]) {
+    const off = await mutedList(env);
+    const next = off.includes(a) ? off.filter((k) => k !== a) : [...off, a];
+    await setSetting(env, "muted", next.join(","));
+    const p = await alertsPanel(env);
+    await tg(env, "editMessageText", { chat_id: env.TELEGRAM_CHAT_ID, message_id: cq.message.message_id, text: p.text, parse_mode: "HTML", reply_markup: p.reply_markup });
+    return answer(next.includes(a) ? "Off" : "On");
+  }
   if (kind === "st" && STATUS[b]) {
     await setStatus(env, Number(a), b, cq);
     return answer(STATUS[b]);
@@ -553,7 +620,9 @@ export async function webhook(env, request, url) {
       if (link) await draftReply(env, link.message_id, msg.text);
       else await say(env, "Reply to a lead's message (or press ✉️ Reply on it) and I'll email your answer.");
     } else if (msg && msg.text && msg.text.startsWith("/")) await command(env, msg.text, url);
-    else if (msg) await say(env, HELP);
+    else if (msg && msg.text && KEYS[msg.text]) await command(env, KEYS[msg.text], url);
+    else if (msg && msg.text && fromWords(msg.text)) await board(env, fromWords(msg.text));
+    else if (msg) await say(env, HELP, { reply_markup: KEYBOARD });
   } catch (e) {
     console.error("[telegram] update failed", e);
     await say(env, "⚠️ Something went wrong there. Try again in a moment.");
@@ -564,22 +633,29 @@ export async function webhook(env, request, url) {
 // The command list Telegram shows behind the "/" button. Sent at setup and
 // again whenever Ryan asks for /help, so new commands appear without the
 // setup link.
-const menu = (env) =>
-  tg(env, "setMyCommands", {
+async function menu(env) {
+  await tg(env, "setMyCommands", {
     commands: [
-      { command: "stats", description: "Visitors, pages and sources" },
-      { command: "top", description: "The long view: /top 30" },
-      { command: "now", description: "Who's on the site right now" },
-      { command: "leads", description: "Leads waiting on you" },
+      { command: "stats", description: "The dashboard: both sites, any days" },
+      { command: "visitors", description: "Latest visitors, page by page" },
+      { command: "now", description: "Who's on right now" },
+      { command: "leads", description: "Everyone waiting on you" },
       { command: "find", description: "Search leads: /find name" },
-      { command: "refs", description: "Referrals and who you owe" },
-      { command: "sites", description: "Are your clients' sites up?" },
-      { command: "alerts", description: "Live alerts on or off" },
+      { command: "refs", description: "Who sent you people" },
+      { command: "sites", description: "Client sites: up, and how fast" },
+      { command: "alerts", description: "What I ping you about" },
       { command: "ignoreme", description: "Stop counting your own visits" },
       { command: "forget", description: "Delete someone's data: /forget email" },
-      { command: "help", description: "What the bot can do" },
+      { command: "help", description: "What I can do" },
     ],
   });
+  // Telegram limits how often a bot is renamed, so only the first time.
+  if ((await setting(env, "named", "")) === "Vega") return;
+  const ok = await tg(env, "setMyName", { name: "Vega" });
+  await tg(env, "setMyShortDescription", { short_description: "Visitors, leads and client sites for ryanyarali.com." });
+  await tg(env, "setMyDescription", { description: "Vega watches Ryan's sites: who visits, who writes, and whether his clients' sites are up. Private." });
+  if (ok) await setSetting(env, "named", "Vega");
+}
 
 // GET /api/telegram/setup?key=WEBHOOK_SECRET: points Telegram at this Worker
 // and sets the command menu. Run once after setting the secrets.
@@ -592,11 +668,36 @@ export async function setup(env, url) {
     allowed_updates: ["message", "callback_query"],
   });
   await menu(env);
-  if (hook && env.TELEGRAM_CHAT_ID) await say(env, "👋 Ping here. I'm connected to portfolio.ryanyarali.com.\n\n" + HELP);
+  if (hook && env.TELEGRAM_CHAT_ID) await say(env, "👋 Vega here, connected.\n\n" + HELP, { reply_markup: KEYBOARD });
   return new Response(hook ? "Webhook set. Check Telegram." : "Telegram refused: check TELEGRAM_BOT_TOKEN.", { status: hook ? 200 : 500 });
 }
 
 // ==================== Every morning ====================
+
+// One line of numbers for a site.
+const short = (icon, name, n, p) => `${icon} <b>${name}</b>: ${n.visitors} visitor${n.visitors === 1 ? "" : "s"}${change(n.visitors, p.visitors)}, ${n.views} view${n.views === 1 ? "" : "s"}${n.leads ? `, ${n.leads} lead${n.leads === 1 ? "" : "s"}` : ""}`;
+
+async function summary(env, r) {
+  const [b, p, b0, p0, a] = await Promise.all([
+    numbers(env, "b", r.from, r.to),
+    numbers(env, "p", r.from, r.to),
+    numbers(env, "b", r.before.from, r.before.to),
+    numbers(env, "p", r.before.from, r.before.to),
+    numbers(env, "a", r.from, r.to),
+  ]);
+  const { results: days } = await env.DB.prepare("SELECT day, COUNT(DISTINCT vid) AS n FROM visits WHERE site != 'bot' AND day BETWEEN ? AND ? GROUP BY day").bind(r.days < 7 ? addDays(r.to, -13) : r.from, r.to).all();
+  const by = Object.fromEntries(days.map((d) => [d.day, d.n]));
+  const line = [];
+  for (let d = r.days < 7 ? addDays(r.to, -13) : r.from; d <= r.to; d = addDays(d, 1)) line.push(by[d] || 0);
+  const { results: src } = await env.DB.prepare("SELECT source, COUNT(*) AS n FROM (SELECT vid, source, MIN(created_at) FROM visits WHERE site != 'bot' AND day BETWEEN ? AND ? GROUP BY vid) GROUP BY source ORDER BY n DESC LIMIT 1").bind(r.from, r.to).all();
+  const { results: pg } = await env.DB.prepare("SELECT site, path, COUNT(*) AS n FROM visits WHERE site != 'bot' AND day BETWEEN ? AND ? GROUP BY site, path ORDER BY n DESC LIMIT 1").bind(r.from, r.to).all();
+  const lines = [short("🏪", "Business", b, b0), short("👤", "Portfolio", p, p0), "", `<code>${spark(line)}</code>${r.days < 7 ? " last 14 days" : ""}`];
+  if (a.visitors) lines.push("", `🧭 Mostly from ${esc(sourceLabel(src[0].source))} (${src[0].n})`, `📄 Most viewed: ${esc(pageName(pg[0].path, pg[0].site))} (${pg[0].n})`, `⏱ ${minutes(Math.round(a.seconds / a.visitors))} average visit`);
+  const did = [a.forms && `✍️ ${a.forms} started a form`, a.taps && `📞 ${a.taps} tapped phone or email`, a.resumes && `📎 ${a.resumes} résumé`, a.chats && `✨ ${a.chats} asked Vega`].filter(Boolean);
+  if (did.length) lines.push(did.join(" · "));
+  return { text: lines.join("\n"), leads: a.leads };
+}
+const open = (code) => ({ reply_markup: { inline_keyboard: [[{ text: "📊 Open the dashboard", callback_data: `d:ov:a:${code}` }, { text: "👣 Visitors", callback_data: `d:vi:a:${code}` }]] } });
 
 // 9:00 B.C. time (16:00 UTC, as B.C. stays on UTC-7): yesterday in numbers,
 // and any lead that has waited more than a day.
@@ -604,50 +705,42 @@ export async function morning(env) {
   await tidy(env);
   if (!ready(env)) return;
   const yesterday = addDays(bcDay(new Date()), -1);
-  const s = await stats(env, yesterday, yesterday);
+  const s = await summary(env, range("y"));
   const { results } = await env.DB.prepare(
-    "SELECT name, topic FROM messages WHERE status = 'new' AND created_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-1 day') ORDER BY id LIMIT 5",
+    "SELECT name, topic, site, biz, need FROM messages WHERE status = 'new' AND created_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-1 day') ORDER BY id LIMIT 5",
   ).all();
-  let text = "☀️ Good morning!\n\n" + statsText("Yesterday", s);
-  if (results.length)
-    text += `\n\n⏰ <b>Waiting on you</b>\n` + results.map((r) => `• ${esc(r.name)} · ${esc(TOPICS[r.topic]?.label || r.topic)}`).join("\n") + "\n/leads to answer them";
+  let text = "☀️ <b>Good morning.</b> Yesterday:\n\n" + s.text;
+  if (results.length) text += `\n\n⏰ <b>Waiting on you</b>\n` + results.map((r) => `• ${esc(r.name)} · ${esc(about(r))}`).join("\n") + "\n/leads to answer them";
   // Leads Ryan answered that have had three quiet days: one nudge each.
   const quiet = await env.DB.prepare(
-    `SELECT id, name, topic FROM messages
+    `SELECT id, name, topic, site, biz, need FROM messages
      WHERE status = 'replied' AND nudged = 0
        AND COALESCE(status_at, created_at) < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-3 days')
      ORDER BY id LIMIT 5`,
   ).all();
   if (quiet.results.length) {
-    text +=
-      `\n\n🔔 <b>Worth a follow-up</b> (you replied, then three quiet days)\n` +
-      quiet.results.map((r) => `• ${esc(r.name)} · ${esc(TOPICS[r.topic]?.label || r.topic)}`).join("\n") +
-      "\n/find a name to open one";
+    text += `\n\n🔔 <b>Worth a follow-up</b> (you replied, then three quiet days)\n` + quiet.results.map((r) => `• ${esc(r.name)} · ${esc(about(r))}`).join("\n");
     for (const r of quiet.results) await env.DB.prepare("UPDATE messages SET nudged = 1 WHERE id = ?").bind(r.id).run();
   }
-  await say(env, text, { disable_notification: !results.length && !s.leads && !quiet.results.length });
+  const down = Object.entries(JSON.parse((await setting(env, "watch", "{}")) || "{}")).filter(([, st]) => st.down).map(([host]) => host);
+  if (down.length) text += `\n\n🔴 Still down: ${esc(down.join(", "))}`;
+  await say(env, text, { disable_notification: !results.length && !s.leads && !quiet.results.length, ...open("y") });
   if (new Date(yesterday + "T12:00:00Z").getUTCDay() === 0) await weekly(env, yesterday);
+  if (yesterday.slice(0, 7) !== bcDay(new Date()).slice(0, 7)) await monthly(env, yesterday);
 }
 
 // Mondays: the week that just ended (Monday to Sunday) against the one
-// before it.
-const change = (a, b) => (b ? ` (${a >= b ? "▲" : "▼"} ${Math.abs(Math.round(((a - b) / b) * 100))}%)` : a ? " (new)" : "");
-
+// before it. On the first: the month against the month before.
 export async function weekly(env, sunday) {
-  const w = await stats(env, addDays(sunday, -6), sunday);
-  const p = await stats(env, addDays(sunday, -13), addDays(sunday, -7));
-  const lines = [
-    "🗓️ <b>Your week</b>",
-    `👥 ${w.visitors} visitors${change(w.visitors, p.visitors)}`,
-    `📄 ${w.views} page views${change(w.views, p.views)}`,
-    `📨 ${w.leads} lead${w.leads === 1 ? "" : "s"}${change(w.leads, p.leads)}`,
-    `📎 ${w.resumes} résumé download${w.resumes === 1 ? "" : "s"}${change(w.resumes, p.resumes)}`,
-  ];
-  if (w.sources.length) lines.push("", `Best source: <b>${esc(sourceLabel(w.sources[0].source))}</b> (${w.sources[0].n})`);
-  if (w.pages.length) lines.push(`Most read: <b>${esc(pageName(w.pages[0].path))}</b> (${w.pages[0].n})`);
-  if (w.places.length) lines.push(`Mostly from: <b>${esc(place(w.places[0]))}</b>`);
-  lines.push("", "/top 7 for the detail");
-  await say(env, lines.join("\n"), { disable_notification: true });
+  const s = await summary(env, { from: addDays(sunday, -6), to: sunday, days: 7, before: { from: addDays(sunday, -13), to: addDays(sunday, -7) } });
+  await say(env, `🗓️ <b>Your week</b>\n\n${s.text}`, { disable_notification: true, ...open("7") });
+}
+
+export async function monthly(env, last) {
+  const from = last.slice(0, 8) + "01", end = addDays(from, -1);
+  const s = await summary(env, { from, to: last, days: Number(last.slice(8)), before: { from: end.slice(0, 8) + "01", to: end } });
+  const name = new Intl.DateTimeFormat("en-CA", { timeZone: "UTC", month: "long" }).format(new Date(last + "T12:00:00Z"));
+  await say(env, `📅 <b>${name}, the whole month</b>\n\n${s.text}`, { disable_notification: true, ...open("30") });
 }
 
 // What the privacy page promises: messages go after two years (clients'
@@ -665,12 +758,25 @@ export async function tidy(env) {
 
 // ==================== Leads from the business site ====================
 // ryanyarali.com's quote form (repo studio-site) calls this through a
-// service binding (the Leads entrypoint in worker/index.js), so its requests
-// reach Ryan's Telegram without that site holding the bot token.
+// service binding (the Leads entrypoint in worker/main.js), so its requests
+// become leads here without that site holding the bot token.
 export async function alertStudioLead(env, q) {
-  if (!ready(env)) return false;
-  const rows = [["Name", q.name], ["Reply to", q.reach], ["Business", q.biz], ["Needs", q.need]].filter(([, v]) => v);
-  const text = `🏪 <b>New quote request (studio site)</b>\n${rows.map(([k, v]) => `${k}: <b>${esc(String(v).slice(0, 300))}</b>`).join("\n")}${q.msg ? `\n\n“${esc(String(q.msg).slice(0, 1500))}”` : ""}`;
-  const r = await say(env, text);
-  return Boolean(r && (r.ok === undefined ? true : r.ok));
+  const clean = (v, n) => String(v || "").trim().slice(0, n);
+  // The form puts the friend's name on the message's first line.
+  const [, ref = "", rest] = /^Referred by: ([^\n]{1,100})\s*([\s\S]*)$/.exec(q.msg || "") || [, "", q.msg];
+  const m = {
+    site: "business", topic: "other", addons: [], name: clean(q.name, 100), email: clean(q.email, 200),
+    phone: q.email ? "" : clean(q.reach, 200), biz: clean(q.biz, 80), need: clean(q.need, 80), message: clean(rest, 4000), ref: clean(ref, 100),
+    vid: q.ip || q.ua ? await visitorId(env, asRequest(q), bcDay(new Date())) : null,
+  };
+  let id = null;
+  try {
+    const row = await env.DB.prepare(
+      "INSERT INTO messages (site, topic, name, email, phone, biz, need, message, ref, ip_hash, vid) VALUES ('business', ?, ?, ?, ?, ?, ?, ?, ?, '', ?) RETURNING id",
+    ).bind(m.topic, m.name, m.email, m.phone || null, m.biz, m.need, m.message, m.ref || null, m.vid).first();
+    id = row && row.id;
+  } catch (e) {
+    console.error("[db] studio lead not saved", e); // still tell Ryan
+  }
+  return alertLead(env, m, id);
 }

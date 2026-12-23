@@ -39,11 +39,11 @@ function estimateText(est) {
 
 // One shared frame: off-white page, a white card, the blue accent rule.
 // Email clients ignore stylesheets, so everything is inline.
-export function frame(inner) {
+export function frame(inner, from = "portfolio.ryanyarali.com") {
   return `<!doctype html><html><body style="margin:0;padding:24px 12px;background:#fafafa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0a0a0b">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border:1px solid #e8e8ea;border-radius:14px;border-top:4px solid #2450f5">
-<tr><td style="padding:28px 28px 8px;font:500 11px/1 'IBM Plex Mono',Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#66666e">PING &middot; portfolio.ryanyarali.com</td></tr>
+<tr><td style="padding:28px 28px 8px;font:500 11px/1 'IBM Plex Mono',Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#66666e">${from}</td></tr>
 <tr><td style="padding:8px 28px 28px;font-size:16px;line-height:1.6">${inner}</td></tr>
 </table></td></tr></table></body></html>`;
 }
