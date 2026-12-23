@@ -2,7 +2,8 @@
 // serves the repo); this Worker only runs for:
 //   POST /api/contact   the contact form: check, save to D1, text Ryan on
 //                       Telegram (email if that fails), thank the sender
-//   POST /api/hit       page-view and event beacons from assets/js/hit.js
+//   POST /api/hit       page-view and event beacons from assets/js/hit.js, and
+//                       from the business site
 //   POST /api/ping      a visitor's question for Vega (worker/ping.js)
 //   GET  /api/trace     the joke link for friends (worker/trace.js): the
 //                       visitor's own address details, sent back to them
@@ -65,9 +66,11 @@ export default {
 
 async function hit(request, env, ctx, url) {
   const origin = request.headers.get("Origin");
-  if (request.method === "POST" && (!origin || origin === url.origin)) {
+  // The business site's worker passes its visitors' beacons on to here.
+  const site = !origin || origin === url.origin ? "portfolio" : origin === BUSINESS ? "business" : null;
+  if (request.method === "POST" && site) {
     try {
-      const what = await recordHit(env, request, url);
+      const what = await recordHit(env, request, url, site);
       if (what) ctx.waitUntil(alertHit(env, what).catch((e) => console.error("[telegram] visit alert", e)));
     } catch (e) {
       console.error("[hit] failed", e);

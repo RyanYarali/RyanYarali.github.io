@@ -141,19 +141,19 @@ test("status buttons update the lead; Won with a referral reminds Ryan who he ow
   await tgUpdate({ callback_query: { id: "cq2", data: "st:1:won", message: { chat: { id: 42 }, message_id: 100 } } });
   assert.equal(env.DB.raw.prepare("SELECT status FROM messages").get().status, "won");
   assert.ok(sent.some((m) => m.method === "editMessageText" && m.text.includes("✅ Won")));
-  assert.ok(sent.some((m) => m.text && m.text.includes("You owe them $50")));
+  assert.ok(sent.some((m) => m.text && m.text.includes("Jane Doe</b> sent you Reza K") && m.text.includes("20% off their next project")));
 });
 
 test("commands: /stats, /now, /refs, /alerts; strangers and bad secrets are ignored", async () => {
   await call("/api/hit", { id: "visit-0020", path: "/", r: "https://www.google.com/" });
   await tgUpdate({ message: { chat: { id: 42 }, text: "/stats" } });
-  assert.match(sent.at(-1).text, /1 visitors · 1 page views · 0 leads[\s\S]*Google/);
+  assert.match(sent.at(-1).text, /<b>1<\/b> visitor\n[\s\S]*<b>0<\/b> leads[\s\S]*Google/);
   await tgUpdate({ message: { chat: { id: 42 }, text: "/now" } });
-  assert.match(sent.at(-1).text, /1 on the site now/);
+  assert.match(sent.at(-1).text, /1 on right now/);
   await tgUpdate({ message: { chat: { id: 42 }, text: "/refs" } });
   assert.match(sent.at(-1).text, /Referrals/);
   await tgUpdate({ message: { chat: { id: 42 }, text: "/alerts off" } });
-  assert.match(sent.at(-1).text, /off/);
+  assert.ok(sent.at(-1).reply_markup.inline_keyboard.every((r) => r[0].text.startsWith("⬜")));
   const before = sent.length;
   await tgUpdate({ message: { chat: { id: 7 }, text: "/stats" } });
   assert.equal(sent.length, before);
@@ -263,9 +263,9 @@ test("/top, /find and /stats show the new numbers", async () => {
   await call("/api/hit", { id: "visit-0140", e: "form" }, { "User-Agent": DESKTOP });
   await call("/api/hit", { id: "visit-0140", e: "resume" }, { "User-Agent": DESKTOP });
   await tgUpdate({ message: { chat: { id: 42 }, text: "/top 7" } });
-  assert.match(sent.at(-1).text, /Last 7 days[\s\S]*1 résumé download[\s\S]*Home · 30s · 60%[\s\S]*Google[\s\S]*github\.com[\s\S]*1 started the contact form, 0 sent it/);
+  assert.match(sent.at(-1).text, /Last 7 days[\s\S]*Home[\s\S]*Home: 30s, 60% of the way down[\s\S]*First page/);
   await tgUpdate({ message: { chat: { id: 42 }, text: "/stats" } });
-  assert.match(sent.at(-1).text, /1 résumé download · ✍️ 1 started the form, 0 sent it/);
+  assert.match(sent.at(-1).text, /1 form started[\s\S]*1 résumé download/);
   await call("/api/contact", { topic: "hiring", name: "Sam Recruiter", email: "sam@example.com", message: "We have a co-op opening for you." });
   await call("/api/contact", { topic: "other", name: "Pat Owner", email: "pat@example.com", message: "Need a site for my bakery please." }, { "CF-Connecting-IP": "8.8.4.4" });
   await tgUpdate({ message: { chat: { id: 42 }, text: "/find recruiter" } });
@@ -273,6 +273,7 @@ test("/top, /find and /stats show the new numbers", async () => {
   assert.ok(sent.at(-1).reply_markup);
   await tgUpdate({ message: { chat: { id: 42 }, text: "/find example.com" } });
   assert.match(sent.at(-1).text, /2 leads for[\s\S]*Pat Owner[\s\S]*Sam Recruiter/);
+  assert.equal(sent.at(-1).reply_markup.inline_keyboard[0][0].callback_data, "ld:2");
   await tgUpdate({ message: { chat: { id: 42 }, text: "/find zzzz" } });
   assert.match(sent.at(-1).text, /Nothing found/);
 });
@@ -297,7 +298,7 @@ test("a client site is reported down after two misses, and back once", async () 
   assert.equal(down.length, 1);
   assert.match(down[0].text, /nooklook\.ca is down[\s\S]*HTTP 503/);
   await tgUpdate({ message: { chat: { id: 42 }, text: "/sites" } });
-  assert.match(sent.at(-1).text, /🟢 termehbc\.ca[\s\S]*🔴 nooklook\.ca/);
+  assert.match(sent.at(-1).text, /🟢 <b>termehbc\.ca<\/b> · 100% up · \d\.\d s[\s\S]*🔴 <b>nooklook\.ca/);
   broken = false;
   await tick();
   await tick();
@@ -313,7 +314,114 @@ test("a replied lead that goes quiet gets one nudge; Mondays bring the week", as
   await morning(env);
   assert.doesNotMatch(sent.filter((m) => /Good morning/.test(m.text || "")).at(-1).text, /Worth a follow-up/);
   await weekly(env, bcDay(new Date()));
-  assert.match(sent.at(-1).text, /Your week[\s\S]*visitors[\s\S]*lead/);
+  assert.match(sent.at(-1).text, /Your week[\s\S]*Business[\s\S]*Portfolio/);
+});
+
+// ==================== Both sites ====================
+
+import { alertStudioLead, studioChat, monthly } from "../worker/telegram.js";
+import { dashboard, fromWords, range, bars, spark } from "../worker/dashboard.js";
+const BIZ = { Origin: "https://ryanyarali.com" };
+
+test("the business site's visits are counted apart, with tidy page names", async () => {
+  await call("/api/hit", { id: "visit-0301", path: "/prices.html", r: "https://www.google.com/" }, BIZ);
+  await call("/api/hit", { id: "visit-0302", path: "/work/termeh/", r: "https://ryanyarali.com/prices" }, BIZ);
+  await call("/api/hit", { id: "visit-0303", path: "/", r: "https://ryanyarali.com/work/termeh" });
+  const rows = env.DB.raw.prepare("SELECT site, path, source FROM visits ORDER BY id").all().map((r) => ({ ...r }));
+  assert.deepEqual(rows, [
+    { site: "business", path: "/prices", source: "search:Google" },
+    { site: "business", path: "/work/termeh", source: "search:Google" },
+    { site: "portfolio", path: "/", source: "own:business" },
+  ]);
+  const both = await dashboard(env, "ov:a:t");
+  assert.match(both.text, /<b>1<\/b> visitor\n[\s\S]*Business 1 · 👤 Portfolio 1 · 1 saw both/);
+  assert.match((await dashboard(env, "pg:b:7")).text, /Termeh story/);
+  assert.doesNotMatch((await dashboard(env, "pg:p:7")).text, /Prices/);
+  assert.match((await dashboard(env, "vi:a:7")).text, /🏪 Prices → Termeh story → 👤 Home/);
+});
+
+test("a quote request becomes a lead: journey, friend, phone or email, status", async () => {
+  await call("/api/hit", { id: "visit-0310", path: "/prices", r: "https://nooklook.ca/" }, BIZ);
+  const q = { name: "Sam Owner", reach: "604 555 0100", email: "", biz: "Trades", need: "Website", msg: "Referred by: Jane Doe\n\nNeed a site <soon>.", ip: "1.2.3.4", ua: UA };
+  assert.equal(await alertStudioLead(env, q), true);
+  const a = sent.at(-1);
+  assert.match(a.text, /New quote request[\s\S]*Sam Owner<\/b> · 604 555 0100[\s\S]*Trades, Website[\s\S]*Referred by <b>Jane Doe[\s\S]*credit tag on Nooklook[\s\S]*Viewed Prices[\s\S]*Need a site &lt;soon&gt;\./);
+  assert.ok(!JSON.stringify(a.reply_markup).includes("rp:"), "no email reply without an email");
+  await alertStudioLead(env, { ...q, name: "Lee Cafe", reach: "lee@example.com", email: "lee@example.com", msg: "" });
+  await tgUpdate({ message: { chat: { id: 42 }, text: "📨 Leads" } });
+  assert.match(sent.at(-1).text, /2 open[\s\S]*Lee Cafe[\s\S]*Sam Owner[\s\S]*So far: 2 leads/);
+  await tgUpdate({ callback_query: { id: "c", data: "ld:2", message: { chat: { id: 42 }, message_id: 5 } } });
+  const card = sent.at(-1);
+  await tgUpdate({ message: { chat: { id: 42 }, text: "Happy to help.", reply_to_message: { message_id: 100 + sent.indexOf(card) } } });
+  await tgUpdate({ callback_query: { id: "c2", data: sent.at(-1).reply_markup.inline_keyboard[0][0].callback_data, message: { chat: { id: 42 }, message_id: 6 } } });
+  assert.equal(mails.at(-1).subject, "Re: your quote request");
+  assert.match(mails.at(-1).html, /href="https:\/\/ryanyarali\.com\/"/);
+  await tgUpdate({ message: { chat: { id: 42 }, text: "/forget 604 555 0100" } });
+  assert.match(sent.at(-1).text, /Deleted 1 message/);
+});
+
+test("every dashboard screen draws, empty and full, within Telegram's limits", async () => {
+  const screens = [];
+  for (const v of ["ov", "vi", "pg", "so", "pl", "tm", "go"]) for (const s of ["a", "b", "p"]) for (const p of ["t", "y", "7", "30", "90", "396", "2026-12-20"]) screens.push(`${v}:${s}:${p}`);
+  const draw = async () => {
+    for (const c of screens) {
+      const d = await dashboard(env, c);
+      assert.ok(d.text.length <= 4096 && !/undefined|NaN|null/.test(d.text), c + "\n" + d.text);
+      for (const tag of ["b", "i", "pre", "code"]) assert.equal(d.text.split(`<${tag}>`).length, d.text.split(`</${tag}>`).length, c);
+      for (const b of d.reply_markup.inline_keyboard.flat()) assert.ok(b.callback_data.length <= 64);
+    }
+  };
+  await draw();
+  for (let i = 0; i < 30; i++) await call("/api/hit", { id: `visit-04${String(i).padStart(2, "0")}`, path: ["/", "/prices", "/<b>odd&"][i % 3], r: "" }, { ...(i % 2 ? BIZ : {}), "CF-Connecting-IP": `9.9.9.${i}` });
+  await draw();
+  await tgUpdate({ callback_query: { id: "c", data: "d:vi:a:7:6", message: { chat: { id: 42 }, message_id: 5 } } });
+  assert.equal(sent.at(-1).method, "editMessageText");
+  assert.match(JSON.stringify(sent.at(-1).reply_markup), /Newer[\s\S]*Older/);
+});
+
+test("alerts are switched one by one; a tap on the phone number rings", async () => {
+  await call("/api/hit", { id: "visit-0320", path: "/contact" }, BIZ);
+  await call("/api/hit", { id: "visit-0320", e: "out", d: "phone" }, BIZ);
+  assert.match(sent.at(-1).text, /tapped your phone number<\/b> \(business site\)/);
+  await tgUpdate({ callback_query: { id: "c", data: "al:tap", message: { chat: { id: 42 }, message_id: 5 } } });
+  assert.match(JSON.stringify(sent), /⬜ 📞 Taps/);
+  const n = sent.length;
+  await call("/api/hit", { id: "visit-0321", path: "/contact" }, { ...BIZ, "CF-Connecting-IP": "5.5.5.5" });
+  await call("/api/hit", { id: "visit-0321", e: "out", d: "phone" }, { ...BIZ, "CF-Connecting-IP": "5.5.5.5" });
+  assert.equal(sent.length, n);
+});
+
+test("Vega's questions on the business site are counted and shown", async () => {
+  await studioChat(env, { ip: "1.1.1.1", ua: UA, city: "Burnaby", country: "CA", question: "How much?", answer: "From $450." });
+  assert.match(sent.at(-1).text, /Burnaby, CA asked Vega<\/b> · business site[\s\S]*How much\?[\s\S]*From \$450/);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM events WHERE kind = 'chat' AND site = 'business'").get().n, 1);
+});
+
+test("servers aren't people; ChatGPT, Instagram and credit tags get their names", async () => {
+  const { recordHit } = await import("../worker/visits.js");
+  const from = (org, id) => { const r = req("/api/hit", { id, path: "/" }); Object.defineProperty(r, "cf", { value: { asOrganization: org, city: "X", country: "US" } }); return recordHit(env, r, new URL(r.url)); };
+  assert.equal(await from("Microsoft Corporation", "visit-0601"), null);
+  assert.equal(await from("Amazon.com, Inc.", "visit-0602"), null);
+  assert.ok(await from("Akamai Technologies, Inc.", "visit-0603")); // iPhone Private Relay
+  assert.ok(await from("TELUS Communications", "visit-0604"));
+  const s = (query) => sourceOf({ query }, "ryanyarali.com");
+  assert.equal(s("utm_source=chatgpt.com"), "ai:ChatGPT");
+  assert.equal(s("utm_source=ig"), "social:Instagram");
+  assert.equal(s("ref=termehbc.ca"), "credit:termeh");
+  assert.equal(s("ref=nooklook.ca"), "credit:nooklook");
+});
+
+test("plain words, ranges and drawing", async () => {
+  assert.equal(fromWords("pages last week"), "pg:a:7");
+  assert.equal(fromWords("portfolio sources this month"), "so:p:30");
+  assert.equal(fromWords("how many visitors yesterday on the business site"), "vi:b:y");
+  assert.equal(fromWords("hello"), null);
+  assert.deepEqual(range("7", "2026-12-23").before, { from: "2026-12-10", to: "2026-12-16" });
+  assert.equal(range("2026-13-99", "2026-12-23").code !== "2026-13-99", true);
+  assert.equal(spark([0, 1, 8]), "·▁█");
+  assert.ok(bars([{ label: "A very long page name here", n: 1200 }]).split("\n")[0].length < 45);
+  await monthly(env, "2026-11-30");
+  assert.match(sent.at(-1).text, /November, the whole month/);
 });
 
 // ==================== Ask Vega ====================
