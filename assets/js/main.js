@@ -11,7 +11,7 @@
   // dock) scrolls back to the top instead of loading the page again.
   document.addEventListener("click", (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    const link = e.target.closest && e.target.closest('.nav-links a[aria-current="page"]');
+    const link = e.target.closest && e.target.closest('.tabs a[aria-current="page"]');
     const page = (path) => path.replace(/index\.html$/, "");
     if (!link || link.hash || page(link.pathname) !== page(location.pathname)) return;
     e.preventDefault();
@@ -23,78 +23,12 @@
   document.documentElement.classList.add("js-ready");
 
   // ==================== Scroll Reveal ====================
-  // ==================== Heading entrances ====================
-  // When a heading is revealed, a glowing scan line sweeps across it and the
-  // text appears behind it, as if the packet were being read; its eyebrow
-  // decodes out of random characters (the same effect as the name in the
-  // hero). The text is only wrapped in one span, never changed.
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const GLYPHS = "01<>/#%&*+=ABCDEFxyz";
-
-  function wrapScan(heading) {
-    if (heading.dataset.scan) return;
-    heading.dataset.scan = "1";
-    const span = document.createElement("span");
-    span.className = "hscan";
-    while (heading.firstChild) span.appendChild(heading.firstChild);
-    heading.appendChild(span);
-    heading.classList.add("has-scan");
-  }
-
-  // The scan line travels the width of the text, which is only known once
-  // the fonts are in.
-  function measureScan(heading) {
-    const span = heading.querySelector(".hscan");
-    if (span) heading.style.setProperty("--scan-w", span.offsetWidth + "px");
-  }
-
-  function decodeEyebrow(el) {
-    const text = el.textContent;
-    const total = text.replace(/\s/g, "").length;
-    if (!total) return;
-    el.setAttribute("aria-label", text.trim());
-    const start = performance.now();
-    const duration = 520;
-    (function tick(now) {
-      const p = Math.min(1, (now - start) / duration);
-      let index = 0;
-      let out = "";
-      for (const ch of text) {
-        if (/\s/.test(ch)) {
-          out += ch;
-          continue;
-        }
-        index++;
-        out += p >= index / total ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0];
-      }
-      el.textContent = out;
-      if (p < 1) requestAnimationFrame(tick);
-      else {
-        el.textContent = text;
-        el.removeAttribute("aria-label");
-      }
-    })(start);
-  }
-
-  const SCAN =
-    ".section-heading.reveal h2:not([data-rise]), .project-section.reveal > h2, .page-title.reveal h1:not([data-rise])";
-
-  function prepareHeadings() {
-    if (reducedMotion) return;
-    document.querySelectorAll(SCAN).forEach(wrapScan);
-  }
-
   function show(el) {
     if (el.classList.contains("in-view")) return;
-    if (!reducedMotion) el.querySelectorAll(".has-scan").forEach(measureScan);
     el.classList.add("in-view");
-    if (reducedMotion) return;
-    const eyebrow = el.matches(".section-heading") && el.querySelector(".eyebrow");
-    if (eyebrow) decodeEyebrow(eyebrow);
   }
 
   function initScrollReveal() {
-    prepareHeadings();
     document.querySelectorAll(".reveal-group").forEach((group) => {
       Array.from(group.children).forEach((child, index) => {
         child.classList.add("reveal");
@@ -190,7 +124,7 @@
 
   function setActiveNavLink() {
     const sections = navSections;
-    const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+    const navLinks = document.querySelectorAll('.tabs a[href^="#"]');
     if (navTops.length !== sections.length) measureNav();
 
     let current = "";

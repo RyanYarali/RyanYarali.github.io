@@ -7,7 +7,7 @@ const root = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // The star and its rings. Every ring is its own group so CSS can turn it.
-export const CORE = `<svg class="vega" viewBox="0 0 128 128" aria-hidden="true" focusable="false">
+export const CORE = `<svg class="vega" width="40" height="40" viewBox="0 0 128 128" aria-hidden="true" focusable="false">
 <defs><radialGradient id="vg"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#bfeaff" stop-opacity=".9"/><stop offset="1" stop-color="#7fd4ff" stop-opacity="0"/></radialGradient></defs>
 <circle class="v-disc" cx="64" cy="64" r="63"/>
 <g class="v-r v-r1"><circle cx="64" cy="64" r="57" pathLength="72"/></g>

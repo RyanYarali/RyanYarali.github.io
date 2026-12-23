@@ -106,7 +106,6 @@ html[data-theme="dark"] {
 /* Colour changes are animated so a theme swap reads as one motion rather
    than a flash. Structural properties are deliberately excluded. */
 body,
-.navbar,
 .surface-card,
 .project-accordion-item {
   transition:

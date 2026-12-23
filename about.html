@@ -49,24 +49,25 @@
       rel="stylesheet"
     />
 
-    <link rel="stylesheet" href="assets/css/tokens.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/reset.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/typography.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/layout.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/components.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/pages.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/interactive.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/motion.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/bold.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/vega.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/clean.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/style.css?v=20261224" />
+    <link rel="stylesheet" href="assets/css/tokens.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/reset.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/typography.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/layout.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/components.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/pages.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/interactive.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/motion.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/bold.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/vega.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/clean.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/nav.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/style.css?v=20261230" />
 
 
-    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=5" />
-    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
-    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="icon" href="/favicon.ico?v=6" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=6" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=6" />
+    <link rel="manifest" href="/site.webmanifest" />
     <!-- Structured data -->
     <script type="application/ld+json">
       {
@@ -158,32 +159,24 @@
     <a href="#main" class="skip-link">Skip to content</a>
 
     <!-- Navigation -->
-    <nav class="navbar">
-      <div class="nav-container">
-        <a href="index.html" class="logo" aria-label="Ryan Yarali, Computer Systems Technology, home">
-          <span class="logo-name">Ryan Yarali</span>
-        </a>
-
-        <ul class="nav-links" id="nav-links">
-          <li class="nav-home-item"><a href="index.html" class="nav-link">Home</a></li>
-          <li><a href="projects.html" class="nav-link">Projects</a></li>
-          <li><a href="about.html" class="nav-link" aria-current="page">About</a></li>
-          <li><a href="index.html#contact" class="nav-link">Contact</a></li>
-          <li class="nav-studio-item"><a href="https://ryanyarali.com" class="nav-link nav-studio">For businesses</a></li>
-          <li class="nav-vega-item"><button type="button" class="nav-link nav-vega" data-ask><i class="v-small" data-vega></i>Ask Vega</button></li>
-        </ul>
-
-        <div class="nav-actions">
+    <header class="bar">
+      <div class="bar-in">
+        <a href="index.html" class="bar-name">Ryan Yarali</a>
+        <div class="bar-end">
           <button type="button" id="theme-toggle" class="theme-switch">
             <svg class="theme-switch-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.4"></circle><path d="M12 1.6v2.2M12 20.2v2.2M4 4l1.6 1.6M18.4 18.4l1.6 1.6M1.6 12h2.2M20.2 12h2.2M4 20l1.6-1.6M18.4 5.6l1.6-1.6"></path></svg>
             <svg class="theme-switch-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
           </button>
-          <a href="Ryan-Yarali-Resume.pdf" class="nav-resume" download data-magnetic>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><polyline points="7 10 12 15 17 10"></polyline><path d="M5 21h14"></path></svg>
-            Résumé
-          </a>
+          <a href="Ryan-Yarali-Resume.pdf" class="bar-resume" download>Résumé</a>
         </div>
       </div>
+    </header>
+    <nav class="tabs" id="tabs" aria-label="Pages">
+      <a href="index.html" class="tab tab-home">Home</a>
+      <a href="projects.html" class="tab">Projects</a>
+      <a href="about.html" class="tab" aria-current="page">About</a>
+      <a href="index.html#contact" class="tab">Contact</a>
+      <a href="https://ryanyarali.com" class="tab tab-biz">For businesses</a>
     </nav>
 
     <main id="main">
@@ -210,10 +203,9 @@
           </h2>
 
           <div class="about-grid">
-            <!-- The portrait resolves out of pixels when it scrolls in
-                 (flair.js), then tilts toward the pointer (story.js). -->
+            <!-- The portrait tilts toward the pointer (story.js). -->
             <div class="about-photo-wrap reveal">
-              <figure class="about-photo" data-pixel-reveal>
+              <figure class="about-photo">
                 <img
                   src="assets/ryan-yarali.jpg"
                   alt="Portrait of Ryan Yarali in a dark denim shirt against a charcoal backdrop"
@@ -298,133 +290,29 @@
           </div>
 
 
-          <!-- One tile per area. Each carries a small pixel-art icon (drawn by
-               flair.js, decoration only) that animates when the tile is
-               hovered, focused or, on a touch screen, scrolled into view. -->
-          <div class="skill-grid reveal-group" aria-label="Skills and technologies">
-            <article class="skill-tile is-wide" data-icon="lang">
-              <div class="skill-tile-top">
-                <svg class="skill-icon" aria-hidden="true" focusable="false"></svg>
-                <span class="skill-count" aria-hidden="true">10</span>
-              </div>
-              <h3 class="skill-name">Languages</h3>
-              <ul class="skill-list" aria-label="Languages">
-                <li>JavaScript</li>
-                <li>TypeScript</li>
-                <li>C</li>
-                <li>C++</li>
-                <li>Python</li>
-                <li>Java</li>
-                <li>PHP</li>
-                <li>SQL</li>
-                <li>HTML5</li>
-                <li>CSS3</li>
-              </ul>
-            </article>
-            <article class="skill-tile" data-icon="front">
-              <div class="skill-tile-top">
-                <svg class="skill-icon" aria-hidden="true" focusable="false"></svg>
-                <span class="skill-count" aria-hidden="true">03</span>
-              </div>
-              <h3 class="skill-name">Frontend</h3>
-              <ul class="skill-list" aria-label="Frontend">
-                <li>React</li>
-                <li>Responsive design</li>
-                <li>Accessibility fundamentals</li>
-              </ul>
-            </article>
-            <article class="skill-tile" data-icon="back">
-              <div class="skill-tile-top">
-                <svg class="skill-icon" aria-hidden="true" focusable="false"></svg>
-                <span class="skill-count" aria-hidden="true">07</span>
-              </div>
-              <h3 class="skill-name">Backend</h3>
-              <ul class="skill-list" aria-label="Backend">
-                <li>Cloudflare Workers</li>
-                <li>Hono</li>
-                <li>Node.js</li>
-                <li>Express</li>
-                <li>REST API design</li>
-                <li>WordPress</li>
-                <li>Pods</li>
-              </ul>
-            </article>
-            <article class="skill-tile is-wide" data-icon="net">
-              <div class="skill-tile-top">
-                <svg class="skill-icon" aria-hidden="true" focusable="false"></svg>
-                <span class="skill-count" aria-hidden="true">04</span>
-              </div>
-              <h3 class="skill-name">Networking</h3>
-              <ul class="skill-list" aria-label="Networking">
-                <li>TCP/IP</li>
-                <li>Socket programming</li>
-                <li>Network protocols</li>
-                <li>Packet analysis</li>
-              </ul>
-            </article>
-            <article class="skill-tile" data-icon="db">
-              <div class="skill-tile-top">
-                <svg class="skill-icon" aria-hidden="true" focusable="false"></svg>
-                <span class="skill-count" aria-hidden="true">04</span>
-              </div>
-              <h3 class="skill-name">Databases</h3>
-              <ul class="skill-list" aria-label="Databases">
-                <li>SQLite / Cloudflare D1</li>
-                <li>MySQL</li>
-                <li>PostgreSQL</li>
-                <li>MongoDB</li>
-              </ul>
-            </article>
-            <article class="skill-tile" data-icon="sys">
-              <div class="skill-tile-top">
-                <svg class="skill-icon" aria-hidden="true" focusable="false"></svg>
-                <span class="skill-count" aria-hidden="true">03</span>
-              </div>
-              <h3 class="skill-name">Systems</h3>
-              <ul class="skill-list" aria-label="Systems">
-                <li>Linux/Unix</li>
-                <li>Systems programming</li>
-                <li>Systems analysis</li>
-              </ul>
-            </article>
-            <article class="skill-tile is-wide" data-icon="seo">
-              <div class="skill-tile-top">
-                <svg class="skill-icon" aria-hidden="true" focusable="false"></svg>
-                <span class="skill-count" aria-hidden="true">04</span>
-              </div>
-              <h3 class="skill-name">SEO &amp; performance</h3>
-              <ul class="skill-list" aria-label="SEO &amp; performance">
-                <li>On-page &amp; local SEO</li>
-                <li>Structured data (JSON-LD)</li>
-                <li>Core Web Vitals tuning</li>
-                <li>Image optimization</li>
-              </ul>
-            </article>
-            <article class="skill-tile is-wide" data-icon="flow">
-              <div class="skill-tile-top">
-                <svg class="skill-icon" aria-hidden="true" focusable="false"></svg>
-                <span class="skill-count" aria-hidden="true">06</span>
-              </div>
-              <h3 class="skill-name">Workflow</h3>
-              <ul class="skill-list" aria-label="Workflow">
-                <li>Git/GitHub</li>
-                <li>Agile/Scrum</li>
-                <li>Testing &amp; debugging</li>
-                <li>OOP</li>
-                <li>Data structures</li>
-                <li>VS Code</li>
-              </ul>
-            </article>
-          </div>
+          <dl class="skillset reveal">
+            <div><dt>Languages</dt><dd>JavaScript, TypeScript, C, C++, Python, Java, PHP, SQL, HTML5, CSS3</dd></div>
+            <div><dt>Frontend</dt><dd>React, Responsive design, Accessibility fundamentals</dd></div>
+            <div><dt>Backend</dt><dd>Cloudflare Workers, Hono, Node.js, Express, REST API design, WordPress, Pods</dd></div>
+            <div><dt>Networking</dt><dd>TCP/IP, Socket programming, Network protocols, Packet analysis</dd></div>
+            <div><dt>Databases</dt><dd>SQLite / Cloudflare D1, MySQL, PostgreSQL, MongoDB</dd></div>
+            <div><dt>Systems</dt><dd>Linux/Unix, Systems programming, Systems analysis</dd></div>
+            <div><dt>SEO &amp; performance</dt><dd>On-page &amp; local SEO, Structured data (JSON-LD), Core Web Vitals tuning, Image optimization</dd></div>
+            <div><dt>Workflow</dt><dd>Git/GitHub, Agile/Scrum, Testing &amp; debugging, OOP, Data structures, VS Code</dd></div>
+          </dl>
 
           <!-- For visitors who came for a website rather than a hire: the
                business side has its own site, shown in its own look. -->
-          <a class="studio-card studio-card-sm reveal" href="https://ryanyarali.com">
+          <a class="studio-card reveal" href="https://ryanyarali.com">
             <span class="studio-copy">
               <span class="studio-mark"><i aria-hidden="true"></i>Need a website for your business?</span>
               <span class="studio-title">Hands full? Your business still picks&nbsp;up.</span>
               <span class="studio-text">Websites, bookings, text messages and phone menus for small businesses in Metro Vancouver. Prices up front, on its own site.</span>
               <span class="studio-go">Visit ryanyarali.com</span>
+            </span>
+            <span class="studio-scene">
+              <img class="is-day" src="assets/studio-day.webp" alt="A small 3D shop with an awning and a big phone showing its website" width="1200" height="1200" loading="lazy" decoding="async" />
+              <img class="is-night" src="assets/studio-night.webp" alt="A small 3D shop at night with its lights on and a big phone showing its website" width="1200" height="1200" loading="lazy" decoding="async" />
             </span>
           </a>
         </div>
@@ -458,14 +346,14 @@
            as the footer scrolls into view. -->
       <div class="footer-mark" aria-hidden="true" data-lens="accent"><span class="ch" style="--i:0">R</span><span class="ch" style="--i:1">y</span><span class="ch" style="--i:2">a</span><span class="ch" style="--i:3">n</span><span class="ch" style="--i:4">&nbsp;</span><span class="ch" style="--i:5">Y</span><span class="ch" style="--i:6">a</span><span class="ch" style="--i:7">r</span><span class="ch" style="--i:8">a</span><span class="ch" style="--i:9">l</span><span class="ch" style="--i:10">i</span></div>
     </footer>
-    <script src="assets/js/theme.js?v=20261224"></script>
-    <script src="assets/js/hit.js?v=20261224" defer></script>
-    <script src="assets/js/main.js?v=20261224"></script>
-    <script src="assets/js/flair.js?v=20261224"></script>
-    <script src="assets/js/interactive.js?v=20261224"></script>
-    <script src="assets/js/cursor.js?v=20261224"></script>
-    <script src="assets/js/story.js?v=20261224"></script>
+    <script src="assets/js/theme.js?v=20261230"></script>
+    <script src="assets/js/hit.js?v=20261230" defer></script>
+    <script src="assets/js/main.js?v=20261230"></script>
+    <script src="assets/js/flair.js?v=20261230"></script>
+    <script src="assets/js/interactive.js?v=20261230"></script>
+    <script src="assets/js/cursor.js?v=20261230"></script>
+    <script src="assets/js/story.js?v=20261230"></script>
     <button type="button" class="vega-go" data-ask><i data-vega></i><span>Ask Vega</span></button>
-    <script type="module" src="assets/js/ask.js?v=20261224"></script>
+    <script type="module" src="assets/js/ask.js?v=20261230"></script>
   </body>
 </html>

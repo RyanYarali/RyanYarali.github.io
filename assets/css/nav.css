@@ -1,0 +1,70 @@
+/* The header and the page links, on every page.
+   Phone: a plain bar at the top (name, theme, résumé) that leaves while you read down, and the pages in a
+   dark island under the thumb with Vega as its own round button beside it.
+   Wider: one bar, with the pages in its middle. flair.js: .is-scrolled, .is-away and the chip. */
+:root { --bar-h: 64px; }
+html { scroll-padding-top: calc(var(--bar-h) + 12px); }
+
+.bar { position: fixed; inset: 0 0 auto; z-index: var(--z-nav); border-bottom: 1px solid transparent; transition: transform 420ms var(--ease-out-expo), background-color 240ms var(--ease), border-color 240ms var(--ease); padding-top: env(safe-area-inset-top, 0px); }
+.bar.is-scrolled { background: var(--color-background); border-bottom-color: var(--color-border); }
+.bar-in { display: flex; align-items: center; justify-content: space-between; height: var(--bar-h); max-width: 1180px; margin: 0 auto; padding-inline: max(1.5rem, env(safe-area-inset-left, 0px)) max(1.5rem, env(safe-area-inset-right, 0px)); }
+.bar-name { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.025em; color: var(--color-text); text-decoration: none; white-space: nowrap; }
+.bar-end { display: flex; align-items: center; gap: 6px; }
+.bar .theme-switch { width: 44px; height: 44px; border: 0; color: var(--color-text); }
+.bar .theme-switch:hover { background: var(--color-surface-2); }
+.bar .theme-switch svg { width: 20px; height: 20px; }
+.bar-resume { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: var(--color-text); color: var(--color-background); font-size: 1rem; font-weight: 600; text-decoration: none; transition: background-color 200ms var(--ease), color 200ms var(--ease); }
+.bar-resume:hover { background: var(--color-accent); color: var(--color-on-accent); }
+:is(.bar-name, .bar-resume, .bar .theme-switch):focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; border-radius: 999px; }
+
+.tabs { position: fixed; z-index: calc(var(--z-nav) + 1); display: flex; }
+.tab { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.tab-chip { position: absolute; left: 0; pointer-events: none; transition: transform 460ms var(--ease-out-expo), width 460ms var(--ease-out-expo), opacity 200ms; }
+
+/* Vega's button, at every width */
+.vega-go { position: fixed; z-index: 1001; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid rgba(127, 212, 255, 0.28); border-radius: 999px; background: #0b1020; color: #e6f2ff; font: 600 1rem/1 var(--font-sans); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.vega-go i { flex: none; width: 40px; height: 40px; }
+.vega-go .v-disc { fill: none; }
+.vega-go:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+
+@media (max-width: 767px) {
+  :root { --bar-h: 60px; --dock-gap: max(14px, env(safe-area-inset-bottom, 0px)); --dock-clear: calc(var(--dock-gap) + 56px + 20px); }
+  .bar.is-away { transform: translateY(-101%); }
+  .tabs { left: max(16px, env(safe-area-inset-left, 0px)); right: 82px; bottom: var(--dock-gap); max-width: 26rem; height: 56px; padding: 5px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 999px; background: #17181c; box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.45); }
+  .tab { flex: 1 1 auto; min-width: 0; padding: 0 8px; border-radius: 999px; color: #d3d4da; font-size: 1rem; font-weight: 500; letter-spacing: -0.01em; transition: color 220ms var(--ease); }
+  .tab.is-on, .tabs:not(.is-live) .tab[aria-current="page"] { color: #0a0a0b; }
+  .tabs:not(.is-live) .tab[aria-current="page"], .tab-chip { background: #f4f4f5; }
+  .tab-chip { top: 5px; bottom: 5px; border-radius: 999px; }
+  .tab-biz { display: none; }
+  .tab:focus-visible { outline: 2px solid #7fa0ff; outline-offset: -2px; }
+  .vega-go { right: max(16px, env(safe-area-inset-right, 0px)); bottom: var(--dock-gap); width: 56px; height: 56px; padding: 0; box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.45); }
+  .vega-go i { width: 44px; height: 44px; }
+  .vega-go span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* the page fades out under the island, so no line of text is cut by it */
+  body::after { content: ""; position: fixed; z-index: 900; inset: auto 0 0; height: calc(var(--dock-gap) + 76px); background: linear-gradient(transparent, var(--color-background) 72%); pointer-events: none; }
+  /* typing: the keyboard needs the room */
+  body:has(.contact-form :is(textarea, input:not([type="radio"])):focus) :is(.tabs, .vega-go) { visibility: hidden; }
+  .back-to-top { display: none; }
+  .footer { padding-bottom: calc(var(--dock-clear) + 1rem); }
+}
+@media (max-width: 359px) { .tab { padding: 0 5px; font-size: 0.875rem; } }
+
+@media (min-width: 768px) {
+  :root { --bar-h: 76px; }
+  .bar-in { padding-inline: max(2.5rem, env(safe-area-inset-left, 0px)) max(2.5rem, env(safe-area-inset-right, 0px)); }
+  .tabs { top: 0; left: 50%; height: var(--bar-h); transform: translateX(-50%); align-items: center; }
+  .tab { min-height: 44px; margin-inline: clamp(8px, 1.3vw, 18px); color: var(--color-text-muted); font-size: 1.0625rem; font-weight: 500; transition: color 200ms var(--ease); }
+  .tab:hover, .tab.is-on { color: var(--color-text); }
+  .tab-home { display: none; }
+  .tab-chip { bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--color-accent); }
+  .tab:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 4px; border-radius: 6px; }
+  .vega-go { right: 28px; bottom: 28px; min-height: 56px; padding: 0 24px 0 8px; box-shadow: var(--shadow-lg); transition: transform 400ms var(--ease-out-expo); }
+  .vega-go:hover { transform: translateY(-4px); }
+}
+@media (min-width: 1024px) { .bar-in { padding-inline: 3.5rem; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar { view-transition-name: site-nav; }
+  .tabs { view-transition-name: site-dock; }
+}
+@media (forced-colors: active) { .tab.is-on { outline: 2px solid Highlight; } }

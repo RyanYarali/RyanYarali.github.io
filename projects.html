@@ -49,24 +49,25 @@
       rel="stylesheet"
     />
 
-    <link rel="stylesheet" href="assets/css/tokens.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/reset.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/typography.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/layout.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/components.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/pages.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/interactive.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/motion.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/bold.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/vega.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/clean.css?v=20261224" />
-    <link rel="stylesheet" href="assets/css/style.css?v=20261224" />
+    <link rel="stylesheet" href="assets/css/tokens.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/reset.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/typography.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/layout.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/components.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/pages.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/interactive.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/motion.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/bold.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/vega.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/clean.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/nav.css?v=20261230" />
+    <link rel="stylesheet" href="assets/css/style.css?v=20261230" />
 
 
-    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=5" />
-    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
-    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="icon" href="/favicon.ico?v=6" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=6" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=6" />
+    <link rel="manifest" href="/site.webmanifest" />
     <!-- Structured data -->
     <script type="application/ld+json">
       {
@@ -201,7 +202,7 @@
                     "@id": "https://portfolio.ryanyarali.com/projects.html#vancobab",
                     "name": "Vancobab",
                     "url": "https://vancobab.ca",
-                    "description": "Five-page website for Vancobab, a Persian kebab food truck in Vancouver: a Persian visual identity, launch signups while the truck gets ready, and a vanilla JavaScript order builder ready for opening day.",
+                    "description": "Website for Vancobab, a Persian kebab food truck in Vancouver: a Persian visual identity, paid online ordering through Square, live opening status and a phone menu.",
                     "image": "https://portfolio.ryanyarali.com/assets/vb-cover.jpg",
                     "creator": {
                       "@id": "https://portfolio.ryanyarali.com/#ryan"
@@ -304,32 +305,24 @@
     <a href="#main" class="skip-link">Skip to content</a>
 
     <!-- Navigation -->
-    <nav class="navbar">
-      <div class="nav-container">
-        <a href="index.html" class="logo" aria-label="Ryan Yarali, Computer Systems Technology, home">
-          <span class="logo-name">Ryan Yarali</span>
-        </a>
-
-        <ul class="nav-links" id="nav-links">
-          <li class="nav-home-item"><a href="index.html" class="nav-link">Home</a></li>
-          <li><a href="projects.html" class="nav-link" aria-current="page">Projects</a></li>
-          <li><a href="about.html" class="nav-link">About</a></li>
-          <li><a href="index.html#contact" class="nav-link">Contact</a></li>
-          <li class="nav-studio-item"><a href="https://ryanyarali.com" class="nav-link nav-studio">For businesses</a></li>
-          <li class="nav-vega-item"><button type="button" class="nav-link nav-vega" data-ask><i class="v-small" data-vega></i>Ask Vega</button></li>
-        </ul>
-
-        <div class="nav-actions">
+    <header class="bar">
+      <div class="bar-in">
+        <a href="index.html" class="bar-name">Ryan Yarali</a>
+        <div class="bar-end">
           <button type="button" id="theme-toggle" class="theme-switch">
             <svg class="theme-switch-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.4"></circle><path d="M12 1.6v2.2M12 20.2v2.2M4 4l1.6 1.6M18.4 18.4l1.6 1.6M1.6 12h2.2M20.2 12h2.2M4 20l1.6-1.6M18.4 5.6l1.6-1.6"></path></svg>
             <svg class="theme-switch-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
           </button>
-          <a href="Ryan-Yarali-Resume.pdf" class="nav-resume" download data-magnetic>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><polyline points="7 10 12 15 17 10"></polyline><path d="M5 21h14"></path></svg>
-            Résumé
-          </a>
+          <a href="Ryan-Yarali-Resume.pdf" class="bar-resume" download>Résumé</a>
         </div>
       </div>
+    </header>
+    <nav class="tabs" id="tabs" aria-label="Pages">
+      <a href="index.html" class="tab tab-home">Home</a>
+      <a href="projects.html" class="tab" aria-current="page">Projects</a>
+      <a href="about.html" class="tab">About</a>
+      <a href="index.html#contact" class="tab">Contact</a>
+      <a href="https://ryanyarali.com" class="tab tab-biz">For businesses</a>
     </nav>
 
     <main id="main">
@@ -337,7 +330,7 @@
       <section class="page-header">
         <div class="container page-title reveal">
           <p class="eyebrow">All work</p>
-          <h1 data-rise>Projects<sup class="title-count" aria-hidden="true">07</sup></h1>
+          <h1 data-rise>Projects</h1>
           <p class="section-intro">
             Client work and coursework I've built end-to-end, with the
             reasoning behind each decision written up alongside the code.
@@ -347,445 +340,68 @@
         </div>
       </section>
 
-      <!-- Projects List -->
-      <section class="section">
+      <!-- Projects: every one shown, client sites first -->
+      <section class="section pj-page">
         <div class="container">
-          <div class="project-accordion reveal">
-            <div class="project-accordion-item">
-              <button class="project-accordion-head" type="button" aria-expanded="false" aria-controls="project-panel-termeh">
-                <span class="project-accordion-num">
-                  01
-                </span>
-                <span class="project-accordion-name">
-                  <span class="project-accordion-title">
-                    Termeh Cafe &amp; Restaurant
-                  </span>
-                  <span class="project-accordion-kind">
-                    Client · 2026
-                  </span>
-                </span>
-                <span class="project-accordion-right">
-                  <span class="project-status" data-status="live">
-                    Live
-                  </span>
-                  <span class="project-accordion-sign" aria-hidden="true">
-                  </span>
-                </span>
-              </button>
-              <div class="project-accordion-panel" id="project-panel-termeh">
-                <div class="project-accordion-panel-inner">
-                  <a class="project-accordion-media" href="projects/termeh.html" data-vt="termeh" aria-label="Open Termeh Cafe &amp; Restaurant">
-                    <img src="assets/te-cover.jpg" alt="Termeh website on a laptop and a phone: the English home page reads Persian breakfast, slow-cooked ash and saffron tea, and the phone shows the same page in Farsi" loading="lazy" decoding="async" width="1400" height="788">
-                  </a>
-                  <div class="project-accordion-copy">
-                    <p>
-                      A bilingual English and Farsi site for a Persian cafe in Coquitlam. Guests pick a real table on a map of the room, and staff confirm or decline each request from a Telegram bot.
-                    </p>
-                    <p>
-                      I audited an older version that never launched, then rebuilt it from scratch on Cloudflare Workers and D1. Conflict-checked table holds, a phone-first admin panel, scheduled reminders and over 120 tests.
-                    </p>
-                    <div class="project-accordion-tech">
-                      <span>
-                        TypeScript
-                      </span>
-                      <span>
-                        Cloudflare Workers
-                      </span>
-                      <span>
-                        D1
-                      </span>
-                      <span>
-                        Preact
-                      </span>
-                      <span>
-                        Telegram Bot API
-                      </span>
-                      <span>
-                        i18n
-                      </span>
-                    </div>
-                    <div class="project-accordion-links">
-                      <a class="project-accordion-link" href="projects/termeh.html">
-                        Read the case study
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                      </a>
-                      <a class="project-accordion-link" href="https://termehbc.ca" target="_blank" rel="noopener noreferrer">
-                        Visit the site
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="project-accordion-item">
-              <button class="project-accordion-head" type="button" aria-expanded="false" aria-controls="project-panel-nooklook">
-                <span class="project-accordion-num">
-                  02
-                </span>
-                <span class="project-accordion-name">
-                  <span class="project-accordion-title">
-                    Nooklook Studio
-                  </span>
-                  <span class="project-accordion-kind">
-                    Client · 2026
-                  </span>
-                </span>
-                <span class="project-accordion-right">
-                  <span class="project-status" data-status="live">
-                    Live
-                  </span>
-                  <span class="project-accordion-sign" aria-hidden="true">
-                  </span>
-                </span>
-              </button>
-              <div class="project-accordion-panel" id="project-panel-nooklook">
-                <div class="project-accordion-panel-inner">
-                  <a class="project-accordion-media" href="projects/nooklook.html" data-vt="nooklook" aria-label="Open Nooklook Studio">
-                    <img src="assets/nl-cover.jpg" alt="Nooklook Studio website on a laptop and a phone: a dark panel reading Warm, unhurried portraits beside a maternity photograph by a lake" loading="lazy" decoding="async" width="1400" height="788">
-                  </a>
-                  <div class="project-accordion-copy">
-                    <p>
-                      The full web presence for a Coquitlam portrait studio: four priced service lines, a booking pipeline, a filterable gallery, and local SEO. Built and launched solo.
-                    </p>
-                    <p>
-                      The client asked for WordPress, then asked for things WordPress does not do. Custom content types, hand-written structured data, and managed code snippets closed the gap with no recurring plugin cost.
-                    </p>
-                    <div class="project-accordion-tech">
-                      <span>
-                        WordPress
-                      </span>
-                      <span>
-                        Pods
-                      </span>
-                      <span>
-                        PHP
-                      </span>
-                      <span>
-                        Custom CSS/JS
-                      </span>
-                      <span>
-                        Local SEO
-                      </span>
-                    </div>
-                    <div class="project-accordion-links">
-                      <a class="project-accordion-link" href="projects/nooklook.html">
-                        Read the case study
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                      </a>
-                      <a class="project-accordion-link" href="https://nooklook.ca" target="_blank" rel="noopener noreferrer">
-                        Visit the site
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="project-accordion-item">
-              <button class="project-accordion-head" type="button" aria-expanded="false" aria-controls="project-panel-doorlook">
-                <span class="project-accordion-num">
-                  03
-                </span>
-                <span class="project-accordion-name">
-                  <span class="project-accordion-title">
-                    Doorlook
-                  </span>
-                  <span class="project-accordion-kind">
-                    Client · 2026
-                  </span>
-                </span>
-                <span class="project-accordion-right">
-                  <span class="project-status" data-status="live">
-                    Live
-                  </span>
-                  <span class="project-accordion-sign" aria-hidden="true">
-                  </span>
-                </span>
-              </button>
-              <div class="project-accordion-panel" id="project-panel-doorlook">
-                <div class="project-accordion-panel-inner">
-                  <a class="project-accordion-media" href="projects/doorlook.html" data-vt="doorlook" aria-label="Open Doorlook">
-                    <img src="assets/dl-cover.jpg" alt="Doorlook website on a laptop and a phone: a twilight photo of a house with lit garage doors behind the headline Make every listing worth a second look" loading="lazy" decoding="async" width="1400" height="788">
-                  </a>
-                  <div class="project-accordion-copy">
-                    <p>
-                      The real estate photography brand of Nooklook Studio. Realtors browse shoots by room, see prices by property size and photo style, and book a shoot online in five steps.
-                    </p>
-                    <p>
-                      Built on WordPress as code: custom plugins, a REST booking endpoint, generated snippets and a repeatable deploy script over SSH, with a static page cache that serves pages in about a quarter of a second.
-                    </p>
-                    <div class="project-accordion-tech">
-                      <span>
-                        WordPress
-                      </span>
-                      <span>
-                        PHP
-                      </span>
-                      <span>
-                        WP REST API
-                      </span>
-                      <span>
-                        JavaScript
-                      </span>
-                      <span>
-                        WP-CLI
-                      </span>
-                      <span>
-                        Local SEO
-                      </span>
-                    </div>
-                    <div class="project-accordion-links">
-                      <a class="project-accordion-link" href="projects/doorlook.html">
-                        Read the case study
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                      </a>
-                      <a class="project-accordion-link" href="https://doorlook.ca" target="_blank" rel="noopener noreferrer">
-                        Visit the site
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="project-accordion-item">
-              <button class="project-accordion-head" type="button" aria-expanded="false" aria-controls="project-panel-vancobab">
-                <span class="project-accordion-num">
-                  04
-                </span>
-                <span class="project-accordion-name">
-                  <span class="project-accordion-title">
-                    Vancobab
-                  </span>
-                  <span class="project-accordion-kind">
-                    Client · 2026
-                  </span>
-                </span>
-                <span class="project-accordion-right">
-                  <span class="project-status" data-status="live">
-                    Live
-                  </span>
-                  <span class="project-accordion-sign" aria-hidden="true">
-                  </span>
-                </span>
-              </button>
-              <div class="project-accordion-panel" id="project-panel-vancobab">
-                <div class="project-accordion-panel-inner">
-                  <a class="project-accordion-media" href="projects/vancobab.html" data-vt="vancobab" aria-label="Open the Vancobab case study">
-                    <img src="assets/vb-cover.jpg" alt="Vancobab website on a laptop and a phone: the headline Persian kebab, fresh off the grill beside a gold Persian medallion around the flame emblem" loading="lazy" decoding="async" width="1400" height="788">
-                  </a>
-                  <div class="project-accordion-copy">
-                    <p>
-                      A five-page site for a Persian kebab food truck in Vancouver, with a Persian visual identity of its own. While the truck gets ready, it collects a launch list; the menu and order builder are ready for opening day.
-                    </p>
-                    <p>
-                      The order builder is plain JavaScript with no backend and no payment step. It totals a customer's picks and hands them a summary to read at the counter, which is what a food truck actually needs. When the opening moved, I turned the site into a pre-launch flow rather than show prices and a location that didn't exist yet.
-                    </p>
-                    <div class="project-accordion-tech">
-                      <span>
-                        HTML5
-                      </span>
-                      <span>
-                        CSS3
-                      </span>
-                      <span>
-                        Vanilla JavaScript
-                      </span>
-                      <span>
-                        SEO
-                      </span>
-                    </div>
-                    <div class="project-accordion-links">
-                      <a class="project-accordion-link" href="projects/vancobab.html">
-                        Read the case study
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                      </a>
-                      <a class="project-accordion-link" href="https://vancobab.ca" target="_blank" rel="noopener noreferrer">
-                        Visit the site
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="project-accordion-item">
-              <button class="project-accordion-head" type="button" aria-expanded="false" aria-controls="project-panel-taskmate">
-                <span class="project-accordion-num">
-                  05
-                </span>
-                <span class="project-accordion-name">
-                  <span class="project-accordion-title">
-                    TaskMate
-                  </span>
-                  <span class="project-accordion-kind">
-                    Coursework · 2025
-                  </span>
-                </span>
-                <span class="project-accordion-right">
-                  <span class="project-status" data-status="other">
-                    Shipped
-                  </span>
-                  <span class="project-accordion-sign" aria-hidden="true">
-                  </span>
-                </span>
-              </button>
-              <div class="project-accordion-panel" id="project-panel-taskmate">
-                <div class="project-accordion-panel-inner">
-                  <a class="project-accordion-media" href="projects/taskmate.html" data-vt="taskmate" aria-label="Open TaskMate">
-                    <img src="assets/tm-cover.jpg" alt="Three TaskMate phone screens: the home dashboard welcoming Ryan, the To Do list grouped by due date with priorities, and completed tasks with check marks" loading="lazy" decoding="async" width="1400" height="788">
-                  </a>
-                  <div class="project-accordion-copy">
-                    <p>
-                      A mobile-friendly task manager built so students stop losing deadlines across five different apps.
-                    </p>
-                    <p>
-                      Shipped end-to-end with Firebase auth and Firestore, then tested by a 9-person class team against real course workloads.
-                    </p>
-                    <div class="project-accordion-tech">
-                      <span>
-                        HTML5
-                      </span>
-                      <span>
-                        CSS3
-                      </span>
-                      <span>
-                        JavaScript
-                      </span>
-                      <span>
-                        Firebase
-                      </span>
-                    </div>
-                    <div class="project-accordion-links">
-                      <a class="project-accordion-link" href="projects/taskmate.html">
-                        Read the case study
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="project-accordion-item">
-              <button class="project-accordion-head" type="button" aria-expanded="false" aria-controls="project-panel-foodroutes">
-                <span class="project-accordion-num">
-                  06
-                </span>
-                <span class="project-accordion-name">
-                  <span class="project-accordion-title">
-                    FoodRoutes
-                  </span>
-                  <span class="project-accordion-kind">
-                    Coursework · 2026
-                  </span>
-                </span>
-                <span class="project-accordion-right">
-                  <span class="project-status" data-status="other">
-                    Shipped
-                  </span>
-                  <span class="project-accordion-sign" aria-hidden="true">
-                  </span>
-                </span>
-              </button>
-              <div class="project-accordion-panel" id="project-panel-foodroutes">
-                <div class="project-accordion-panel-inner">
-                  <a class="project-accordion-media" href="projects/foodroutes.html" data-vt="foodroutes" aria-label="Open FoodRoutes">
-                    <img src="assets/fr-cover.jpg" alt="Three FoodRoutes phone screens: the map with nearby grocery stores in Burnaby and the travel-mode buttons, the saved-routes list, and the sign-up form showing validation errors" loading="lazy" decoding="async" width="1400" height="788">
-                  </a>
-                  <div class="project-accordion-copy">
-                    <p>
-                      A mobile web app that finds affordable groceries nearby and gets you there by transit, built by a team of four in BCIT's COMP 2800.
-                    </p>
-                    <p>
-                      I built the navigation map, with directions in four travel modes, saved routes and "Use my location", plus the accounts flow: Supabase login and sign-up with validation, a guided first-visit tour, and protected routes.
-                    </p>
-                    <div class="project-accordion-tech">
-                      <span>
-                        React 19
-                      </span>
-                      <span>
-                        TypeScript
-                      </span>
-                      <span>
-                        Supabase
-                      </span>
-                      <span>
-                        Google Maps API
-                      </span>
-                    </div>
-                    <div class="project-accordion-links">
-                      <a class="project-accordion-link" href="projects/foodroutes.html">
-                        Read the case study
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                      </a>
-                      <a class="project-accordion-link" href="https://github.com/RyanYarali/2800-202610-DTC09" target="_blank" rel="noopener noreferrer">
-                        View on GitHub
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="project-accordion-item">
-              <button class="project-accordion-head" type="button" aria-expanded="false" aria-controls="project-panel-hackertycoon">
-                <span class="project-accordion-num">
-                  07
-                </span>
-                <span class="project-accordion-name">
-                  <span class="project-accordion-title">
-                    Hacker Tycoon
-                  </span>
-                  <span class="project-accordion-kind">
-                    Coursework · 2026
-                  </span>
-                </span>
-                <span class="project-accordion-right">
-                  <span class="project-status" data-status="other">
-                    Shipped
-                  </span>
-                  <span class="project-accordion-sign" aria-hidden="true">
-                  </span>
-                </span>
-              </button>
-              <div class="project-accordion-panel" id="project-panel-hackertycoon">
-                <div class="project-accordion-panel-inner">
-                  <a class="project-accordion-media" href="projects/hackertycoon.html" data-vt="hackertycoon" aria-label="Open Hacker Tycoon">
-                    <img src="assets/ht-cover.jpg" alt="Hacker Tycoon on a laptop: a job board with progress bars, upgrade shops, badges, a suspicion meter at 72%, and three logs over falling green code" loading="lazy" decoding="async" width="1400" height="788">
-                  </a>
-                  <div class="project-accordion-copy">
-                    <p>
-                      A JavaFX idle game: take hacking jobs, earn crypto, and keep suspicion under 100%, or the FBI raids you and takes half of it.
-                    </p>
-                    <p>
-                      I wrote about 80% of the game: the main screen and game loop, save and load, the sound system, random events, colour-coded logs, and eight unlockable badges.
-                    </p>
-                    <div class="project-accordion-tech">
-                      <span>
-                        Java 25
-                      </span>
-                      <span>
-                        JavaFX
-                      </span>
-                      <span>
-                        Gradle
-                      </span>
-                      <span>
-                        CheckStyle
-                      </span>
-                    </div>
-                    <div class="project-accordion-links">
-                      <a class="project-accordion-link" href="projects/hackertycoon.html">
-                        Read the case study
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <h2 class="pj-group">For clients, live now</h2>
+          <ol class="pj-grid">
+            <li class="pj" id="termeh">
+              <a class="pj-link" href="projects/termeh.html">
+                <span class="pj-shot" data-vt="termeh"><img src="assets/te-cover.jpg" alt="Termeh website on a laptop and a phone: the English home page reads Persian breakfast, slow-cooked ash and saffron tea, and the phone shows the same page in Farsi" fetchpriority="high" decoding="async" width="1400" height="788" /></span>
+                <h3 class="pj-name">Termeh Cafe</h3>
+              </a>
+              <p class="pj-text">A restaurant site in English and Farsi. Guests pick a real table on the floor map, and staff confirm it from Telegram.</p>
+              <a class="pj-visit" href="https://termehbc.ca" target="_blank" rel="noopener noreferrer">termehbc.ca<span class="visually-hidden"> (opens the live site)</span></a>
+            </li>
+            <li class="pj" id="nooklook">
+              <a class="pj-link" href="projects/nooklook.html">
+                <span class="pj-shot" data-vt="nooklook"><img src="assets/nl-cover.jpg" alt="Nooklook Studio website on a laptop and a phone: a dark panel reading Warm, unhurried portraits beside a maternity photograph by a lake" loading="lazy" decoding="async" width="1400" height="788" /></span>
+                <h3 class="pj-name">Nooklook Studio</h3>
+              </a>
+              <p class="pj-text">A portrait studio’s whole web presence: priced sessions, booking, a gallery you can filter, and local SEO.</p>
+              <a class="pj-visit" href="https://nooklook.ca" target="_blank" rel="noopener noreferrer">nooklook.ca<span class="visually-hidden"> (opens the live site)</span></a>
+            </li>
+            <li class="pj" id="doorlook">
+              <a class="pj-link" href="projects/doorlook.html">
+                <span class="pj-shot" data-vt="doorlook"><img src="assets/dl-cover.jpg" alt="Doorlook website on a laptop and a phone: a twilight photo of a house with lit garage doors behind the headline Make every listing worth a second look" loading="lazy" decoding="async" width="1400" height="788" /></span>
+                <h3 class="pj-name">Doorlook</h3>
+              </a>
+              <p class="pj-text">Real estate photography. Realtors browse by room, see prices by property size and book in five steps.</p>
+              <a class="pj-visit" href="https://doorlook.ca" target="_blank" rel="noopener noreferrer">doorlook.ca<span class="visually-hidden"> (opens the live site)</span></a>
+            </li>
+            <li class="pj" id="vancobab">
+              <a class="pj-link" href="projects/vancobab.html">
+                <span class="pj-shot" data-vt="vancobab"><img src="assets/vb-cover.jpg" alt="Vancobab website on a laptop and a phone: the headline Persian kebab, fresh off the grill beside a gold Persian medallion around the flame emblem" loading="lazy" decoding="async" width="1400" height="788" /></span>
+                <h3 class="pj-name">Vancobab</h3>
+              </a>
+              <p class="pj-text">A Persian kebab truck in Vancouver, with a look of its own and online ordering.</p>
+              <a class="pj-visit" href="https://vancobab.ca" target="_blank" rel="noopener noreferrer">vancobab.ca<span class="visually-hidden"> (opens the live site)</span></a>
+            </li>
+          </ol>
+          <h2 class="pj-group">At BCIT</h2>
+          <ol class="pj-grid is-three">
+            <li class="pj" id="taskmate">
+              <a class="pj-link" href="projects/taskmate.html">
+                <span class="pj-shot" data-vt="taskmate"><img src="assets/tm-cover.jpg" alt="Three TaskMate phone screens: the home dashboard welcoming Ryan, the To Do list grouped by due date with priorities, and completed tasks with check marks" loading="lazy" decoding="async" width="1400" height="788" /></span>
+                <h3 class="pj-name">TaskMate</h3>
+              </a>
+              <p class="pj-text">A task manager for students, with accounts and live data on Firebase. Tested by a class team of nine.</p>
+            </li>
+            <li class="pj" id="foodroutes">
+              <a class="pj-link" href="projects/foodroutes.html">
+                <span class="pj-shot" data-vt="foodroutes"><img src="assets/fr-cover.jpg" alt="Three FoodRoutes phone screens: the map with nearby grocery stores in Burnaby and the travel-mode buttons, the saved-routes list, and the sign-up form showing validation errors" loading="lazy" decoding="async" width="1400" height="788" /></span>
+                <h3 class="pj-name">FoodRoutes</h3>
+              </a>
+              <p class="pj-text">Finds affordable groceries nearby and how to get there. I built the map, the directions and the accounts.</p>
+            </li>
+            <li class="pj" id="hackertycoon">
+              <a class="pj-link" href="projects/hackertycoon.html">
+                <span class="pj-shot" data-vt="hackertycoon"><img src="assets/ht-cover.jpg" alt="Hacker Tycoon on a laptop: a job board with progress bars, upgrade shops, badges, a suspicion meter at 72%, and three logs over falling green code" loading="lazy" decoding="async" width="1400" height="788" /></span>
+                <h3 class="pj-name">Hacker Tycoon</h3>
+              </a>
+              <p class="pj-text">An idle game in Java. I wrote about 80% of it: the game loop, saves, sound, events and badges.</p>
+            </li>
+          </ol>
         </div>
       </section>
     </main>
@@ -817,13 +433,13 @@
            as the footer scrolls into view. -->
       <div class="footer-mark" aria-hidden="true" data-lens="accent"><span class="ch" style="--i:0">R</span><span class="ch" style="--i:1">y</span><span class="ch" style="--i:2">a</span><span class="ch" style="--i:3">n</span><span class="ch" style="--i:4">&nbsp;</span><span class="ch" style="--i:5">Y</span><span class="ch" style="--i:6">a</span><span class="ch" style="--i:7">r</span><span class="ch" style="--i:8">a</span><span class="ch" style="--i:9">l</span><span class="ch" style="--i:10">i</span></div>
     </footer>
-    <script src="assets/js/theme.js?v=20261224"></script>
-    <script src="assets/js/hit.js?v=20261224" defer></script>
-    <script src="assets/js/main.js?v=20261224"></script>
-    <script src="assets/js/flair.js?v=20261224"></script>
-    <script src="assets/js/interactive.js?v=20261224"></script>
-    <script src="assets/js/cursor.js?v=20261224"></script>
+    <script src="assets/js/theme.js?v=20261230"></script>
+    <script src="assets/js/hit.js?v=20261230" defer></script>
+    <script src="assets/js/main.js?v=20261230"></script>
+    <script src="assets/js/flair.js?v=20261230"></script>
+    <script src="assets/js/interactive.js?v=20261230"></script>
+    <script src="assets/js/cursor.js?v=20261230"></script>
     <button type="button" class="vega-go" data-ask><i data-vega></i><span>Ask Vega</span></button>
-    <script type="module" src="assets/js/ask.js?v=20261224"></script>
+    <script type="module" src="assets/js/ask.js?v=20261230"></script>
   </body>
 </html>
