@@ -74,6 +74,8 @@ export function setup(o) {
     if (fresh && role === 'assistant' && !reduce) { // the answer lights up word by word
       let i = 0; const walk = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
       nodes.forEach((n) => { const f = document.createDocumentFragment(); n.data.split(/(\s+)/).forEach((w) => { if (!w.trim()) return f.append(w); const s = document.createElement('span'); s.className = 'w'; s.style.animationDelay = Math.min(i++ * 28, 1400) + 'ms'; s.textContent = w; f.append(s); }); n.replaceWith(f); });
+      // then it becomes plain text again: iPhones can leave words that were animated one by one looking soft
+      setTimeout(() => { p.querySelectorAll('.w').forEach((s) => s.replaceWith(s.textContent)); p.normalize(); }, Math.min(i * 28, 1400) + 600);
     }
     log.appendChild(p); return p;
   }
@@ -85,7 +87,7 @@ export function setup(o) {
     busy = true; thread.push({ role: 'user', content: q }); state();
     const mine = add('user', q); input.value = ''; grow();
     const wait = document.createElement('p'); wait.className = 'vg-msg assistant wait'; wait.innerHTML = '<span class="vg-vh">Vega is thinking</span><i></i><i></i><i></i>'; log.appendChild(wait);
-    const toMine = () => log.scrollTo({ top: mine.offsetTop - 12, behavior: reduce ? 'auto' : 'smooth' });
+    const toMine = () => log.scrollTo({ top: mine.offsetTop - 26, behavior: reduce ? 'auto' : 'smooth' });
     toMine(); energy(true);
     let reply;
     try { const r = await fetch(o.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: thread.slice(-8), path: location.pathname }) }); reply = (await r.json()).reply; } catch {}

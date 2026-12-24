@@ -23,7 +23,7 @@ html.ask-open { overflow: hidden; }
 }
 @media (max-width: 559px) {
   .hero-foot { padding: 0; gap: 1.4rem; }
-  .hero-globe { top: 4.25rem; width: min(82vw, 40svh); opacity: 0.9; }
+  .hero-globe { top: 4.25rem; width: min(94vw, 43svh); opacity: 1; }
   .hero-status { justify-content: flex-start; }
 }
 
@@ -50,8 +50,8 @@ html[data-theme="dark"] .studio-scene .is-night { display: block; }
 .contact-email a { text-underline-offset: 0.2em; }
 
 /* the globe's own picture shows until the live one is ready */
-.hero-globe-poster { border-radius: 0; background: url("../globe-light.webp") center / contain no-repeat; }
-html[data-theme="dark"] .hero-globe-poster { background-image: url("../globe-dark.webp"); }
+.hero-globe-poster { border-radius: 0; background: url("../globe-light.webp?v=2") center / contain no-repeat; }
+html[data-theme="dark"] .hero-globe-poster { background-image: url("../globe-dark.webp?v=2"); }
 .hero-globe-poster::after { display: none; }
 
 /* ---------- projects: the picture is the project ---------- */
@@ -119,10 +119,25 @@ html[data-theme="dark"] .hero-globe-poster { background-image: url("../globe-dar
 .btn { font-size: 1.0625rem; font-weight: 600; }
 
 /* while the live globe is on its way: a short arc runs round its edge */
-.hero-globe::before { content: ""; z-index: 1; position: absolute; inset: 9%; border-radius: 50%; background: conic-gradient(transparent 62%, var(--color-accent)); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); opacity: 0; transition: opacity 500ms; pointer-events: none; }
+.hero-globe::before { content: ""; z-index: 1; position: absolute; inset: 14%; border-radius: 50%; background: conic-gradient(transparent 62%, var(--color-accent)); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); opacity: 0; transition: opacity 500ms; pointer-events: none; }
 .hero-globe.is-loading::before { opacity: 1; animation: globe-load 1.1s linear infinite; transition-delay: 250ms; }
 @keyframes globe-load { to { transform: rotate(1turn); } }
 .about-more { margin-top: clamp(1.5rem, 3vw, 2.5rem); }
 .contact-heading h2 { font-size: clamp(3rem, 7vw, 5.5rem); }
 .page-header:has(.page-title) + .section:not(.pj-page) { padding-top: clamp(3rem, 6vw, 6rem); }
 @media (min-width: 1000px) { .pj-grid.is-three { grid-template-columns: repeat(3, 1fr); } }
+
+/* the Earth: solid, with its place name always on show */
+.hero-globe { opacity: 1; }
+.globe-label { font: 500 0.875rem/1.2 var(--font-sans); letter-spacing: 0; }
+.globe-label.is-project { padding: 0.45rem 0.8rem; background: var(--color-background); }
+.globe-label.is-home { padding: 0; background: none; color: var(--color-text); }
+@media (max-width: 859px) {
+  .hero-globe-poster { background-image: url("../globe-light-phone.webp?v=2"); }
+  html[data-theme="dark"] .hero-globe-poster { background-image: url("../globe-dark-phone.webp?v=2"); }
+}
+/* the satellites are links: only the words and buttons sit over the globe, not their empty boxes */
+@media (min-width: 860px) {
+  .hero > .container, .hero .hero-content, .hero .hero-content div { pointer-events: none; }
+  .hero .hero-content :is(p, h1, a) { pointer-events: auto; }
+}

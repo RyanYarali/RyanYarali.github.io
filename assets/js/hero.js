@@ -82,7 +82,7 @@
     var done = function () {
       host.classList.remove("is-loading");
     };
-    var code = import("./hero-globe.js?v=20261230");
+    var code = import("./hero-globe.js?v=20261231");
     code.catch(done); // the picture is a complete backdrop on its own
     requestAnimationFrame(function () {
       setTimeout(function () {

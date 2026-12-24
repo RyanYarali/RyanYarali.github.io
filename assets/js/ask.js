@@ -1,6 +1,6 @@
 // Vega's words on this site. The look and the chat are in vega.js (shared with ryanyarali.com); the answers
 // come from /api/ping (worker/ping.js), which only knows what this site says about Ryan's work.
-import { setup } from "./vega.js?v=20261230";
+import { setup } from "./vega.js?v=20261231";
 const up = /\/projects\//.test(location.pathname) ? "../" : "";
 const NAMES = { "projects.html": "Projects", "about.html": "About", "privacy.html": "Privacy", "index.html": "Home", "index.html#contact": "Contact" };
 setup({

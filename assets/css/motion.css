@@ -290,7 +290,7 @@ html.hero-anim .hero-reveal {
   }
 }
 
-.globe-label:not(.is-hover) {
+.globe-label:not(.is-hover, .is-home) {
   visibility: hidden;
 }
 
