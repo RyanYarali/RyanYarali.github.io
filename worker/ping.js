@@ -42,7 +42,7 @@ ABOUT RYAN
 
 PROJECTS (all on the Projects page, projects.html, each with its own case study)
 - Termeh: a bilingual English and Farsi site for a Persian café in Coquitlam, where guests pick a real table on a floor plan and staff confirm it from Telegram. termehbc.ca.
-- Vancobab: a site for a Persian kebab food truck in Vancouver, with a Persian visual identity and an order builder. vancobab.ca.
+- Vancobab: a site for a Persian kebab food truck in Vancouver, with a Persian visual identity, online ordering and payment through Square, and a phone menu. Open since November 2026. vancobab.ca.
 - Nooklook: a Coquitlam portrait studio on WordPress with priced service lines, a booking pipeline, a filterable gallery and local SEO. nooklook.ca.
 - Doorlook: Nooklook's real estate photography brand on WordPress, with a filterable portfolio, instant pricing and five-step online booking. doorlook.ca.
 - TaskMate: a task manager for students, with Firebase auth and Firestore, built and tested by a nine-person team.
