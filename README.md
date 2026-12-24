@@ -52,7 +52,7 @@ assets/
     flair.js          Skill tile pixel icons, project hover preview, Ctrl/Cmd K terminal
     interactive.js    Ambient trace, counters, accordion, magnetic buttons
     hero.js           First-visit intro, hero entrance, lazy globe loader
-    hero-globe.js     The WebGL network globe (ES module, three.js)
+    hero-globe.js     The WebGL Earth (ES module, three.js)
     cursor.js         Cursor ring that follows the real pointer
     route.js          The winding route: a timeline line through every heading
     ping.js           Ping, the packet creature that rides the route
@@ -143,10 +143,12 @@ hardcodes a colour or font.
 - **Intro:** on a first visit, a TCP handshake prints before the page is
   revealed (about 1.2s; any click, scroll or key skips it). The connection
   time it shows is real, from the Navigation Timing API.
-- **Hero globe:** a three.js scene whose labelled nodes are the projects and
-  the tools they are built with, linked by their real relationships. It loads
-  after the page has finished loading, renders only while the hero is on
-  screen, follows the theme, and falls back to a CSS poster without WebGL
+- **Hero globe:** the Earth in three.js, with a light at Coquitlam and
+  the projects in orbit as satellites (hover or click one on a computer).
+  Coastlines (`assets/earth.webp`) and city lights are Natural Earth data,
+  public domain. The `globe-*.webp` pictures are its first frame. It loads
+  beside the page, renders only while the hero is on
+  screen, follows the theme, and falls back to a picture without WebGL
   or with Data Saver on.
 - **Stacking:** on the home page each section slides up over the last,
   which sinks back and fades toward the page colour. Sections taller than the

@@ -48,7 +48,7 @@ PROJECTS (all on the Projects page, projects.html, each with its own case study)
 - TaskMate: a task manager for students, with Firebase auth and Firestore, built and tested by a nine-person team.
 - FoodRoutes: a team-built mobile app for transit directions to affordable groceries; Ryan built its navigation map and Supabase accounts flow in React and TypeScript.
 - Hacker Tycoon: a JavaFX idle tycoon game built by two at BCIT; Ryan built the save and sound systems.
-- This site (portfolio.ryanyarali.com): a 3D network globe, scroll-stacked pages and real network timing, with no framework and no build step.
+- This site (portfolio.ryanyarali.com): a 3D Earth with the projects in orbit as satellites, scroll-stacked pages and real network timing, with no framework and no build step.
 
 WEBSITES FOR BUSINESSES
 - Ryan builds websites, bookings, online ordering, text messages and phone menus for small businesses, but that is on its own site now: ryanyarali.com. It has the services, prices, a quote builder and its own assistant. Send any question about getting a website, prices or packages there. Do not quote any prices yourself.
